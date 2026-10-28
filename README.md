@@ -1,4 +1,4 @@
-# qase-skill
+# qase-qa-skill
 
 ชุด **Claude skill 2 ตัว** สำหรับงาน QA บน [Qase.io](https://app.qase.io) (app.qase.io) ที่ช่วยให้ทีมย้าย test case จาก Google Sheet / Excel เข้า Qase แล้วสร้าง test run พร้อมผลทดสอบได้ โดยทุกขั้นเขียนผ่าน Qase REST API ด้วยสคริปต์ที่ผ่านการทดสอบแล้ว ไม่ได้ให้ Claude เขียนคำสั่ง API เอง
 
@@ -68,8 +68,8 @@ tests/                        pytest + Qase จำลองในเครื่
 ขั้นแรกเหมือนกันทุกแบบ คือ clone repo
 
 ```bash
-git clone https://github.com/sniyakit-skill/qase-skill.git
-cd qase-skill
+git clone https://github.com/saran-skilllane/qase-qa-skill.git
+cd qase-qa-skill
 ```
 
 ### A) Claude Code
@@ -100,7 +100,7 @@ mkdir -p ~/.claude/skills && cp -R qase-testcase qase-create-test-run ~/.claude/
 **ตั้งค่า token:** สคริปต์อ่าน `QASE_API_TOKEN` จาก environment ก่อน แล้วจึงอ่านไฟล์ `.env` ใน **โฟลเดอร์ที่รันคำสั่ง** (ปกติคือโฟลเดอร์ที่คุณเปิด `claude`) วิธีที่แนะนำคือสร้าง `.env` ในโฟลเดอร์งานของคุณ:
 
 ```bash
-cp /path/to/qase-skill/.env.example .env
+cp /path/to/qase-qa-skill/.env.example .env
 ```
 
 แล้วแก้ `QASE_API_TOKEN=` ในไฟล์ (ดูรายละเอียดทุกตัวแปรใน [`.env.example`](.env.example)) และตรวจให้แน่ใจว่าโฟลเดอร์งานนั้นมี `.env` อยู่ใน `.gitignore` ถ้าเป็น git repo ทางเลือกคือ `export QASE_API_TOKEN=...` ใน terminal ก่อนพิมพ์ `claude` หรือชี้ไฟล์ด้วย `--env-file /path/to/.env`
