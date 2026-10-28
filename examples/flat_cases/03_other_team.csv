@@ -1,0 +1,2 @@
+id,title,suite,sub_suite,description,preconditions,type,layer,status,automation,tags,steps_actions,steps_result,cf_4
+A-1,Export report as PDF,API,Reports,,,functional,api,actual,automated,,1 Call the export endpoint,1 PDF is returned,Happy Path

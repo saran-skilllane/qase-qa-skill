@@ -1,0 +1,3 @@
+# The importer (import_to_qase.py) and CSV conversion use only the Python standard library (3.8+).
+# openpyxl is needed only to convert .xlsx files with convert_to_qase.py.
+openpyxl>=3.1

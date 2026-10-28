@@ -1,0 +1,15 @@
+{
+  "sheet": "Login",
+  "header_row": null,
+  "columns": {
+    "title": "Test Case",
+    "steps": "Test Steps",
+    "expected": "Expected Result",
+    "suite": "Module"
+  },
+  "suite_separator": "/",
+  "ffill_suite": true,
+  "defaults": { "type": "functional", "status": "actual", "automation": "is-not-automated" },
+  "value_maps": { "priority": { "urgent!!": "high" } },
+  "custom_fields": {}
+}
