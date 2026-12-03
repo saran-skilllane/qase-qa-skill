@@ -1,0 +1,28 @@
+{
+ "checks": [
+  {
+   "id": "tc2-imported",
+   "text": "The cases from all 3 files are created in Qase (Profile and Reports cases exist in the fake server)",
+   "passed": true,
+   "evidence": "7 cases now in Qase"
+  },
+  {
+   "id": "tc2-no-dup-suite",
+   "text": "Existing suites are reused: exactly one suite named WEB and one named Login",
+   "passed": true,
+   "evidence": "suites: {'WEB': 1, 'Login': 1, 'API': 1, 'Profile': 1, 'Reports': 1}"
+  },
+  {
+   "id": "tc2-duplicate-skipped",
+   "text": "The existing case 'Login with valid credentials' is not replaced and not created a second time",
+   "passed": true,
+   "evidence": "copies=1, PATCH on case 1=0"
+  },
+  {
+   "id": "tc2-cf-resolved",
+   "text": "TEST CASE TYPE (cf_4) is sent as the project's option ids (11-14), not as label text",
+   "passed": true,
+   "evidence": "cf values sent: ['11', '12', '13', '14']"
+  }
+ ]
+}

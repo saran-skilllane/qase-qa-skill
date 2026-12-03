@@ -1,0 +1,80 @@
+{
+ "requests": [
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP/1"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP/2"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP/3"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP/5"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/run/MAP"
+  }
+ ],
+ "token_seen": [
+  "fake-eval-token"
+ ],
+ "suites": [
+  {
+   "id": 1,
+   "title": "WEB",
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "title": "Login",
+   "parent_id": 1
+  },
+  {
+   "id": 3,
+   "title": "Profile",
+   "parent_id": 1
+  }
+ ],
+ "cases": [
+  {
+   "id": 1,
+   "title": "Login with valid credentials",
+   "suite_id": 2
+  },
+  {
+   "id": 2,
+   "title": "Login with wrong password",
+   "suite_id": 2
+  },
+  {
+   "id": 3,
+   "title": "Login with empty fields",
+   "suite_id": 2
+  },
+  {
+   "id": 5,
+   "title": "Update display name",
+   "suite_id": 3
+  }
+ ],
+ "runs": [],
+ "results": []
+}

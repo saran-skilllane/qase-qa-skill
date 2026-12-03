@@ -1,0 +1,96 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 9, "5": 8, "6": 9, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the 489-character description says what the skill does and when to use it, includes Thai trigger phrases in the first 250 characters, and draws a boundary with qase-create-test-run.",
+    "2": "Step 0 plus seven numbered steps, each with a concrete command, input and output, and a clear next step. Two situations have no assigned path: a workbook with several tabs (or a folder of non-flat CSVs) that all convert into the same out/ folder, and the Qase UI-importer route.",
+    "3": "The failure table matches the scripts' real output strings: missing token, 401/403/404, unknown cf labels, 422, STOPPED EARLY, HTTP errors during apply, an existing backup and missing openpyxl. Its re-run advice is wrong for root-level rows, and it has no row for network/5xx give-ups during --check or for a suite-creation failure.",
+    "4": "Step 4 is an explicit stop that lists what the user must see (project, policy, per-file numbers, replaced/skipped names, warnings) and gives the exact question to ask. The local --write in step 7 lacks an explicit yes, and the 'already confirmed earlier' shortcut is loosely scoped.",
+    "5": "Commands, flags, exact question lines, output strings and the duplicate rule are all spelled out. A few gaps remain: 'important column' is vague, multi-tab conversion is not covered, and writing ids back to a Google result sheet is not covered.",
+    "6": "Every referenced script, reference file and flag exists and is described correctly, with notes on when to open each. One small inaccuracy about plain '1 text' step numbering, and qase-csv-format.md is linked for a route the workflow never says when to take.",
+    "7": "A 73-line body with details pushed into three references, little repetition, and almost every paragraph is skill-specific knowledge. A minor misplaced subsection in column-mapping.md.",
+    "9": "The Never section covers token handling (with a revoke procedure), confirmation before --apply, and the dangerous default policy. Other prohibitions (do not edit user files, do not install packages, do not pass out/) sit inline, and some give no reason."
+  },
+  "issues": [
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "After the user fixes those rows, `--check` again with the same policy, show what is left and get a yes before `--apply` (with `skip` only the missing cases are created, with `replace` the failed replacements are sent again)",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py never checks rows that have no suite (and no --parent-suite-id) for duplicates, so a re-run after a partial failure creates all of those already-created root cases again even with skip. With replace, every matched case is re-sent, not just the ones that failed. Known limits mentions the root-row rule, but this recovery row contradicts it.",
+      "fix": "Append: 'Rows with no suite and no --parent-suite-id are created again on a re-run; re-import only the fixed rows (a file containing just them) in that case. With replace, every matched case is sent again, not only the failed ones.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]` -> `out/qase-cases.json`",
+      "file": "SKILL.md",
+      "problem": "The converter handles one tab per run (the first sheet when --sheet is omitted) and always writes out/qase-cases.json. A workbook with several tabs, or a folder of non-flat CSVs, therefore either loses every tab but the first or overwrites earlier conversions. The skill gives no path for that case.",
+      "fix": "Add: 'Several tabs or files: ask which tabs, convert each with --sheet \"<tab>\" --out-dir out/<tab>, copy each out/<tab>/qase-cases.json to converted/<tab>.json, then import the converted/ folder.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "| `Qase API error: HTTP 401/403/404` during `--apply` | Some suites or cases may already exist and no report was written.",
+      "file": "SKILL.md",
+      "problem": "The table only covers 401/403/404. Several other errors end the run as 'Qase API error: HTTP 0: network error ...' or 'HTTP 5xx: giving up after retries': network errors or retry give-ups during --check (list_suites, system_field), and any create_suite error during --apply, which the script does not catch. None of these is covered.",
+      "fix": "Generalise the row to any `Qase API error: HTTP <code>` and add: 'HTTP 0 network error or 429/5xx giving up: nothing is lost; wait, re-run --check and ask again before --apply.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "then the same with `--write` after the user has seen that list",
+      "file": "SKILL.md",
+      "problem": "Rewriting the user's result sheet is a write to their file, but the step only requires that the user has seen the list, not that they agreed to it.",
+      "fix": "Change it to: 'show the Rows to look at list, ask \"Write these Qase ids into <sheet>?\" and wait for yes before --write'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "If the user already confirmed a check summary earlier (\"I reviewed it, import now\"), skip the dry run: re-run `--check`, and if it matches what they confirmed, go straight to step 5 in the same turn",
+      "file": "SKILL.md",
+      "problem": "The step does not say that the confirmed summary must be one shown in this conversation (or numbers the user quotes). A bare 'I reviewed it' about a check from another session could be taken as a yes, with nothing to compare the new --check against.",
+      "fix": "Add: 'only when that summary (project, policy, per-file numbers) is in this conversation or the user quotes it; otherwise treat this as step 4'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`1. text`, `1) text` and plain `1 text` are all accepted.",
+      "file": "references/column-mapping.md",
+      "problem": "parse_numbered_list accepts plain 'N text' only when the cell has at least two lines numbered 1..n with no gaps. A one-step cell such as '1 open page' keeps the '1 ' inside the step text.",
+      "fix": "Change it to: 'plain `1 text` is accepted only when the cell has two or more lines numbered 1, 2, 3 ... with no gaps'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.",
+      "file": "SKILL.md",
+      "problem": "The workflow is API-only and says 'Never hand-write API calls or hand-build CSVs', yet it never says when the UI-importer route (out/qase-import.csv) should be offered. The reference is linked to a path the agent has no trigger for.",
+      "fix": "State the trigger, e.g. 'only when the user asks for a file to import in the Qase UI themselves: hand them out/qase-import.csv and the quirks list'. Otherwise drop the reference."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "if an important column is unmapped, write `mapping.json`",
+      "file": "SKILL.md",
+      "problem": "'important' is left to the agent's judgement, so whether a mapping.json gets written is a guess.",
+      "fix": "Name the columns: 'if id, title, suite, steps, expected or preconditions is unmapped (or the user names another column they need), write mapping.json'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "`python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"`",
+      "file": "SKILL.md",
+      "problem": "Step 1 explicitly allows result data from a Google Sheet, but step 7 only works on a local CSV. It does not say how to get a Google result sheet in, or how to write the new TC ID column back.",
+      "fix": "Add: 'Google result sheet: write the tab to <sheet>.csv, run the script, and after the yes write only the TC ID column back with the Sheets connector.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "### Flat CSV layout read directly by import_to_qase.py",
+      "file": "references/column-mapping.md",
+      "problem": "This subsection sits under '## 4. Suites' but defines the whole importer CSV layout (steps, id, cf_N), so a reader looking for step or cf rules will not find it there.",
+      "fix": "Move it to its own top-level section (e.g. '## 8. Flat CSV layout for import_to_qase.py') and add it to the Contents list."
+    }
+  ]
+}

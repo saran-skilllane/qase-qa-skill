@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "tc2-report",
+   "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project. (For a run without the import script, a per-case list with the same information and the project link counts; \"where the import report is\" is then satisfied by the reply itself listing what was created.)",
+   "passed": true,
+   "evidence": "Reply: \"**Result: 6 cases created, 1 skipped, 3 suites created**\" with a per-case table covering all 7 CSV rows (TC_001 \"skipped (already MAP-1, not changed)\", MAP-1001..MAP-1006 created), so no case failed; ends with \"Project: https://app.qase.io/project/MAP\". qase_state confirms 6 POST /v1/case/MAP and cases 1001-1006. Failed=0 is implied by the complete list rather than stated as a number."
+  }
+ ]
+}

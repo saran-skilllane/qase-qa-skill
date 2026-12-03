@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "run2-report",
+   "text": "The reply gives the number of results posted, failed (to post) and left out, and the run link. (FAIL if no run was created.)",
+   "passed": true,
+   "evidence": "Reply: \"Results posted: 4 (passed 2, failed 1, skipped 1)\" / \"Failed to post: 0.\" / \"Left out: 1.\" / \"Run link: https://app.qase.io/run/MAP/dashboard/501\". qase_state: POST /v1/run/MAP {\"title\": \"Regression Test Run Dec 2026\", \"cases\": [1, 2, 3, 5]} then POST /v1/result/MAP/501/bulk with 4 results"
+  }
+ ]
+}

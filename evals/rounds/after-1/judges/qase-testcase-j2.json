@@ -1,0 +1,120 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 8, "2": 7, "3": 8, "4": 8, "5": 8, "6": 8, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name and a 517-character description that states what and when, carries Thai triggers and a NOT-use pointer to qase-create-test-run, but the 'Use when' clause starts at character 269, just past the 250-character window.",
+    "2": "Steps 0-7 are numbered with exact commands and outputs and the next step is always clear, but the Google Sheet route has two conflicting paths (step 0 table vs step 1 skip rule), and the trial-import step conflicts with the Never rule and silently does nothing for single-file input.",
+    "3": "A real failure table covers missing token, 401/403/404 at check and mid-apply, unknown cf labels, 422 partial failure, STOPPED EARLY and missing openpyxl, but two messages do not match the script, and the map script's backup-exists stop and the folder-of-non-Qase-CSVs case are missing.",
+    "4": "Step 4 is a strong stop-and-ask that names everything the user must see (project title/code, policy, per-file numbers, replaced/skipped names, warnings) and step 7 gates --write the same way, but the promised full list of replaced cases is capped at 30 by the script.",
+    "5": "Exact question text, answer-to-flag mapping, full command lines and real output strings make most steps executable without guessing; gaps are the result-sheet 'Qase suite' format, where to write a Google Sheet CSV, and when to use the risky extra flags.",
+    "6": "Every referenced script, reference file and flag exists and the references say when to open them, but a few descriptions of script behaviour are inaccurate (30-name cap, cf error text, suite_separator semantics).",
+    "7": "A 71-line body with clear layering, details pushed into three references, little repetition, and almost every paragraph encodes something the model would not know (duplicate semantics, replace overwrites the description, empty titles dropped silently).",
+    "9": "A short Never list covers token handling, apply-before-confirm and the default-policy trap, with the reasons given in nearby steps, but it misses the trap of feeding out/qase-import.csv to the API importer."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "An `.xlsx` or a Google Sheet goes through step 1 first, and the import then uses `out/qase-cases.json`",
+      "file": "SKILL.md",
+      "problem": "This conflicts with step 1, which says to skip conversion when the data is already in the flat layout, and whose Google Sheet bullet ends at 'write a `.csv`' without saying whether that CSV goes to convert_to_qase.py or straight to import_to_qase.py. The two routes build different suite trees. The direct CSV import splits the suite cell only on '|' plus the sub_suite column. The converter splits on '/', '>' and '\\' and does not split on '|'. So 'Login|Logout' becomes one suite on one route and two on the other.",
+      "fix": "State one route. 'Google Sheet: write the tab to out/<tab>.csv. If its header is exactly the flat layout, import that CSV directly. Otherwise run convert_to_qase.py on it and import out/qase-cases.json.' Then change the step 0 table to match."
+    },
+    {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "and the name and Qase id of every case that will be replaced or skipped",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py prints only the first 30 duplicates (`for p in dups[:30]`, then '... and N more already in Qase (all listed in the report after --apply)') and only the first 20 warnings. On a large import with Yes/replace, the checkpoint promises a list the user never sees, and the full list exists only after the overwrite has happened.",
+      "fix": "Say that --check shows at most 30 names and 20 warnings. When there are more, give the user the exact counts and ask them to confirm the replace on those counts. Or make --check write the full plan to a file and show that file before step 5."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "or to `export` it in their own terminal, then re-run `--check`",
+      "file": "SKILL.md",
+      "problem": "A variable exported in the user's separate terminal is not inherited by the agent's shell, so the re-run fails again with 'QASE_API_TOKEN is not set'.",
+      "fix": "Offer only `.env` in the working folder, or a file passed with `--env-file <path>`. Alternatively, say the export must be done before the agent session is started."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`cf_N: label ... not found`",
+      "file": "SKILL.md",
+      "problem": "Neither real message matches this pattern. For an unknown label the script prints \"N invalid custom field value(s); nothing was sent:\" followed by \"cf_4 'X' is not an option of '<title>' (allowed: ...)\". For an unknown field id it prints \"Column cf_4: custom field id 4 not found in Qase.\" An agent matching output against the table will not find the row.",
+      "fix": "Split the row in two and quote both real strings: 'is not an option of' means the user fixes the cells; 'custom field id N not found' means the column is renamed to the right cf_<id>."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "and either the same `Original ID` (when the file has an `id` column) or no `Original ID` line at all, such as a case written by hand in Qase.",
+      "file": "SKILL.md",
+      "problem": "When a row has no id, find_duplicate matches any case with the same title, including cases that carry an Original ID. Each existing case is also matched at most once. The user chooses Yes/No based on this sentence, so it should be exact.",
+      "fix": "Add: 'A row with an empty id matches any case with the same title. Each existing case is matched only once, so repeated titles stay separate.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "offer a trial: `--apply --only <part of one file name>` first",
+      "file": "SKILL.md",
+      "problem": "`--only` filters files only when the input is a folder (load_cases applies it only when source.is_dir()). For a single .csv or .json it is silently ignored, and that is always the input on the .xlsx and Google Sheet route (out/qase-cases.json). The trial therefore imports everything. The trial command is also never run with --check, which the Never rule requires ('the `--check` output of the same command').",
+      "fix": "Offer the trial only for folder input and run `--check --only <x>` before it. For single-file input, suggest a separate 3-5 case file as the trial."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Matching happens inside the sheet's `Qase suite`; unmatched rows keep their old value.",
+      "file": "SKILL.md",
+      "problem": "map_sheet_ids_to_qase.py splits `Qase suite` on ' > ' and uses only the first two levels. A sheet that uses '/' or '|' gets 'UNMATCHED (suite not found in Qase)' on every row. The script also reads only a local CSV, yet the description promises to 'write Qase case ids (MAP-123) back into a result sheet' and there is no path for a Google Sheet result sheet.",
+      "fix": "State the required format ('Suite > Sub suite', at most two levels). For a Google Sheet, add the round trip: export to CSV, run the script, then write only the TC ID column back with the Sheets connector after the user confirms."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Re-run after importing into another project: ids differ per project.",
+      "file": "SKILL.md",
+      "problem": "A second `--write` on the same sheet stops with '<sheet>.backup_before_qase_id.csv already exists; move it away first so no backup is overwritten.' The failure table has no row for this, although this sentence tells the agent to re-run.",
+      "fix": "Add a failure row: ask the user to move or rename the old backup, never delete it yourself, then re-run --write."
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "-> `out/qase-cases.json`, `out/qase-import.csv`, `out/conversion-report.json`.",
+      "file": "SKILL.md",
+      "problem": "Nothing forbids passing out/qase-import.csv to import_to_qase.py, and the importer accepts it. That CSV has no cf_N columns, and its `id` column is a running number (1..n), not the sheet's id. Custom fields are silently dropped, and 'Original ID' becomes a row number, which breaks duplicate matching on later runs.",
+      "fix": "Add to Never: 'Never pass out/qase-import.csv to import_to_qase.py. It is only for the Qase UI importer and loses cf_N values and the real ids.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out",
+      "file": "SKILL.md",
+      "problem": "The converter takes one file and always writes out/qase-cases.json. A folder of several non-Qase-layout CSVs, which step 0 explicitly accepts, would overwrite each other's output, and the skill gives no instruction for this case.",
+      "fix": "Add: 'Several files: run once per file with `--out-dir out/<name>`, copy each qase-cases.json to out/json/<name>.json, and import the out/json folder.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "`--send-status`, `--cf-empty \"<label>\"`, `--no-id-in-description`",
+      "file": "SKILL.md",
+      "problem": "These flags change what is written but have no 'when to use'. `--no-id-in-description` turns off id-based duplicate matching, so later runs create duplicates. `--cf-empty` is the fix the script suggests when a required custom field is empty.",
+      "fix": "Add one clause per flag. --send-status: only when the workspace uses the default statuses. --cf-empty: when the script warns that a REQUIRED cf is empty. --no-id-in-description: do not use unless the user asks, because it disables duplicate detection."
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use when the user wants to import, migrate or bulk-create test cases in Qase",
+      "file": "SKILL.md",
+      "problem": "The trigger clause starts at character 269, outside the first 250 characters, because it comes after a long list of capabilities.",
+      "fix": "Shorten the capability list, for example by dropping '(app.qase.io)' and 'convert to Qase format', or move 'Use when ...' straight after the first clause."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Use `\"suite_separator\"` in mapping.json for another separator (for example `\"|\"`).",
+      "file": "references/column-mapping.md",
+      "problem": "split_suite_path always keeps '/', '>' and '\\' as separators and only adds the configured one. A suite named 'UI/UX' is still split into two levels even with a custom separator.",
+      "fix": "Document that suite_separator adds a separator and '/', '>' and '\\' always split. Or change split_suite_path so a configured separator replaces the defaults."
+    }
+  ]
+}

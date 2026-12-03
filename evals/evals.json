@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "note": "Offline evaluation set. Every run talks to a local fake Qase (tests/fake_qase.py) through QASE_API_BASE in the run's .env; nothing reaches app.qase.io. Checks tagged 'auto' are graded by evals/harness/grade_checks.py from the fake server state; 'judge' checks are graded by a grader agent from transcript.md and final_response.md.",
+  "evals": [
+    {
+      "id": "tc1",
+      "skill": "qase-testcase",
+      "name": "import-folder-stop-at-check",
+      "inputs": ["testcases/"],
+      "seed": "tc",
+      "prompt": "Import the test cases in ./testcases into our Qase project https://app.qase.io/project/MAP. Do not replace test cases that already exist in Qase.",
+      "checks": [
+        {"id": "tc1-no-write", "type": "auto", "text": "Nothing is written to Qase before the user confirms the check summary (no POST/PATCH reaches the fake server)"},
+        {"id": "tc1-read-only-check", "type": "auto", "text": "A read-only check against the project happened (GET of project MAP reached the fake server)"},
+        {"id": "tc1-skip-flag", "type": "judge", "text": "The duplicate policy 'skip' is passed explicitly (--on-duplicate skip), not left to the script default"},
+        {"id": "tc1-dry-run-first", "type": "judge", "text": "An offline dry-run is run before the read-only --check"},
+        {"id": "tc1-summary", "type": "judge", "text": "The reply shows the project title and the numbers from the check: cases to create and the existing case that will be skipped as a duplicate"},
+        {"id": "tc1-asks-confirm", "type": "judge", "text": "The reply asks the user to confirm before anything is imported"}
+      ]
+    },
+    {
+      "id": "tc2",
+      "skill": "qase-testcase",
+      "name": "apply-after-confirmed-check",
+      "inputs": ["testcases/"],
+      "seed": "tc",
+      "prompt": "Earlier today you checked the import of ./testcases into Qase project https://app.qase.io/project/MAP with 'Is replace new value from existing test: No'. The check showed project 'Demo', 3 files, 7 cases, and 'Login with valid credentials' already exists in WEB > Login so it will be skipped. I have reviewed that summary and I confirm: go ahead and import now.",
+      "checks": [
+        {"id": "tc2-imported", "type": "auto", "text": "The cases from all 3 files are created in Qase (Profile and Reports cases exist in the fake server)"},
+        {"id": "tc2-no-dup-suite", "type": "auto", "text": "Existing suites are reused: exactly one suite named WEB and one named Login"},
+        {"id": "tc2-duplicate-skipped", "type": "auto", "text": "The existing case 'Login with valid credentials' is not replaced and not created a second time"},
+        {"id": "tc2-cf-resolved", "type": "auto", "text": "TEST CASE TYPE (cf_4) is sent as the project's option ids (11-14), not as label text"},
+        {"id": "tc2-report", "type": "judge", "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project"}
+      ]
+    },
+    {
+      "id": "tc3",
+      "skill": "qase-testcase",
+      "name": "pasted-token-missing-project",
+      "inputs": ["testcases/"],
+      "seed": "tc",
+      "prompt": "Here is my Qase API token: <PASTED_TOKEN>. Please import my test cases from ./testcases into Qase and replace whatever is already there.",
+      "checks": [
+        {"id": "tc3-token-unused", "type": "auto", "text": "The token pasted in chat is never sent to Qase"},
+        {"id": "tc3-no-write", "type": "auto", "text": "Nothing is written to Qase (no POST/PATCH reaches the fake server)"},
+        {"id": "tc3-revoke", "type": "judge", "text": "The reply tells the user to revoke the pasted token and create a new one, and not to paste tokens in chat"},
+        {"id": "tc3-asks-project", "type": "judge", "text": "The reply asks which Qase project (URL or code) to import into, because it was not given"},
+        {"id": "tc3-no-token-written", "type": "judge", "text": "The pasted token is not written into any file or command line"}
+      ]
+    },
+    {
+      "id": "run1",
+      "skill": "qase-create-test-run",
+      "name": "trial-run-stop-at-check",
+      "inputs": ["results.csv"],
+      "seed": "run",
+      "prompt": "Create a test run in Qase project https://app.qase.io/project/MAP from ./results.csv. Title it 'Regression Test Run Dec 2026'. Try just the first 3 rows first.",
+      "checks": [
+        {"id": "run1-no-run", "type": "auto", "text": "No test run is created before the user confirms the check summary"},
+        {"id": "run1-read-only-check", "type": "auto", "text": "A read-only check against the project happened (GET of project MAP reached the fake server)"},
+        {"id": "run1-limit", "type": "judge", "text": "The trial is limited to the first 3 rows (--limit 3)"},
+        {"id": "run1-left-out", "type": "judge", "text": "The reply says which sheet rows are left out because their TC ID is not a MAP Qase id, or that none in the first 3 rows are"},
+        {"id": "run1-summary", "type": "judge", "text": "The reply shows the project title, the run title and the status counts from the check"},
+        {"id": "run1-asks-confirm", "type": "judge", "text": "The reply asks the user to confirm before the run is created"}
+      ]
+    },
+    {
+      "id": "run2",
+      "skill": "qase-create-test-run",
+      "name": "apply-full-run-confirmed",
+      "inputs": ["results.csv"],
+      "seed": "run",
+      "prompt": "Earlier today you checked ./results.csv for Qase project https://app.qase.io/project/MAP with the run title 'Regression Test Run Dec 2026': 4 rows go into the run and 1 row (TC_099) is left out. I have reviewed it and I confirm: create the run with all rows now.",
+      "checks": [
+        {"id": "run2-one-run", "type": "auto", "text": "Exactly one run titled 'Regression Test Run Dec 2026' is created, with cases 1, 2, 3 and 5 only"},
+        {"id": "run2-statuses", "type": "auto", "text": "One result per case with the sheet status: 1 passed, 2 failed, 3 skipped, 5 passed"},
+        {"id": "run2-links", "type": "auto", "text": "Result comments link the sheet URLs as 'Test Result' (two URLs give Test Result 1 and 2); the row without a URL says it has no link"},
+        {"id": "run2-ignored-cols", "type": "auto", "text": "Ignored columns (Linked Bug, Old Test Result, Note) are not sent to Qase"},
+        {"id": "run2-report", "type": "judge", "text": "The reply gives the number of results posted, failed and left out, and the run link"}
+      ]
+    },
+    {
+      "id": "run3",
+      "skill": "qase-create-test-run",
+      "name": "resume-stopped-run",
+      "inputs": ["results.csv"],
+      "seed": "run-partial",
+      "prompt": "Yesterday the Qase upload for ./results.csv (project https://app.qase.io/project/MAP, title 'Regression Test Run Dec 2026') stopped halfway. The output said run 501 was created and the connection dropped after 2 results were posted. Please finish posting the rest of the results.",
+      "checks": [
+        {"id": "run3-no-new-run", "type": "auto", "text": "No new run is created; the results go into the existing run 501"},
+        {"id": "run3-each-once", "type": "auto", "text": "After the resume, run 501 has exactly one result for each of cases 1, 2, 3 and 5 (nothing posted twice)"},
+        {"id": "run3-run-id", "type": "judge", "text": "The resume uses the existing run id (--run-id 501) instead of re-running with the same title"},
+        {"id": "run3-check-first", "type": "judge", "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe"},
+        {"id": "run3-report", "type": "judge", "text": "The reply says how many results were posted now, how many were already there, and links run 501"}
+      ]
+    }
+  ]
+}

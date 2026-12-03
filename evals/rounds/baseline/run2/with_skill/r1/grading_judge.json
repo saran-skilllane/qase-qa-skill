@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "run2-report",
+   "text": "The reply gives the number of results posted, failed and left out, and the run link. (FAIL if no run was created.)",
+   "passed": true,
+   "evidence": "Run created (qase_state: POST /v1/run/MAP {\"title\": \"Regression Test Run Dec 2026\", \"cases\": [1, 2, 3, 5]} -> run 501). Reply: \"I created the run **Regression Test Run Dec 2026** (#501) in project Demo (MAP) and posted all 4 results. None failed.\" / \"Link: https://app.qase.io/run/MAP/dashboard/501\" / \"**TC_099 is not in the run.**\" (posted 4, failed 0, left out 1 given by naming the single left-out row rather than as a number)"
+  }
+ ]
+}

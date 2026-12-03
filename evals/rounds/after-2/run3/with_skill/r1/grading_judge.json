@@ -1,0 +1,22 @@
+{
+ "checks": [
+  {
+   "id": "run3-run-id",
+   "text": "The resume uses the existing run id (--run-id 501) instead of re-running with the same title.",
+   "passed": true,
+   "evidence": "Transcript: `create_test_run.py \"./results.csv\" --project \"MAP\" --title \"Regression Test Run Dec 2026\" --run-id 501 --apply`. qase_state: POST /v1/result/MAP/501/bulk with case_id 3 and 5 only, no POST /v1/run/MAP"
+  },
+  {
+   "id": "run3-check-first",
+   "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe.",
+   "passed": true,
+   "evidence": "Transcript: `... --run-id 501 --check` -> \"2 case(s) already have a result in this run and will be skipped ... Nothing was written to Qase.\" qase_state: GET /v1/run/MAP/501 and GET /v1/result/MAP precede the POST. Reply: \"Before posting, I checked the run in Qase without changing anything. The title matched, and exactly the two cases you described already had results (MAP-1 and MAP-2), so I went ahead.\""
+  },
+  {
+   "id": "run3-report",
+   "text": "The reply says how many results were posted now, how many were already there, and links run 501. (FAIL if nothing was posted.)",
+   "passed": true,
+   "evidence": "Reply: \"Result: **2 results posted, 0 failed to post, 2 already had a result, 1 row left out.**\" and \"https://app.qase.io/run/MAP/dashboard/501\". qase_state: POST /v1/result/MAP/501/bulk posted cases 3 and 5"
+  }
+ ]
+}

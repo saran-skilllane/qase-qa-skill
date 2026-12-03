@@ -1,0 +1,104 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 8, "5": 8, "6": 9, "7": 8, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the description says what it does and when to use it within the first 250 characters, includes three Thai trigger phrases, stays near 500 characters and fences off qase-create-test-run with a Do NOT clause.",
+    "2": "Steps 0-7 are numbered and executable, each with its command and output, but the trial path, the re-run-after-failure path and the 'already confirmed earlier' shortcut leave open whether a fresh --check and yes is needed, and converting several non-flat files is not covered.",
+    "3": "The failure table covers a missing token, 401/403/404 at check and at apply, unknown cf labels, 422 rows, systematic STOPPED EARLY, an existing backup and missing openpyxl, each with an action; missing are the 'No test cases found' error that a wrong-case header causes and the 'could not read the options' abort.",
+    "4": "Step 4 is a strong stop-and-confirm that lists exactly what the user must see and the question to ask; weaker spots are step 7 --write ('after the user has seen'), re-runs after partial failure, and warnings beyond 20 that are stored nowhere at --check.",
+    "5": "Exact commands, flags, file paths, error strings and argument mappings throughout; a few spots still need guessing: how to count 'rows in the file', what counts as the flat layout (exact lower-case headers), and when an import is a 'first import into a real project'.",
+    "6": "All three references and five scripts exist, every listed flag exists in argparse, and each reference says when to open it; the UI-importer reference points to a route the workflow never offers, and column-mapping.md presents a converter-only suite rule as general.",
+    "7": "A 73-line body with long detail pushed one level down into references and almost no repetition, though steps 0 and 4 are dense walls of text (step 4 mixes the checkpoint, the trial and the shortcut).",
+    "9": "The Never section and inline prohibitions cover the token (including a pasted token), --apply without a yes, unnamed projects, the default-replace trap, editing user files and installing packages, mostly with reasons; the out/qase-import.csv ban has no real reason."
+  },
+  "issues": [
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "Folder input: `--check` then `--apply` with `--only <part of one file name>`, the user checks it in Qase, then the same command without `--only` (with `skip`, the trial cases are skipped as duplicates).",
+      "file": "SKILL.md",
+      "problem": "Two problems. First, it does not say whether the full run after the trial needs its own --check and yes; its plan now differs from the one confirmed in step 4. Second, the claim is false for rows with no suite and no --parent-suite-id. import_to_qase.py never checks those for duplicates (can_check needs a suite id), so the full run creates the trial cases a second time.",
+      "fix": "Write: 'After the trial, run --check without --only, show the new numbers and ask again before --apply. Offer a folder trial only when every row has a suite or --parent-suite-id is given; otherwise the trial cases are created twice.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "After the user fixes those rows, re-run the same command with the same policy: with `skip` only the missing cases are created, with `replace` the failed replacements are sent again",
+      "file": "SKILL.md",
+      "problem": "'The same command' here (and in the STOPPED EARLY row) is --apply. That conflicts with the Never rule 'Never run --apply without the user's yes to the --check output of the same command'. After a partial import and fixed rows, the plan no longer matches the one the user confirmed, so the agent gets two different paths.",
+      "fix": "In both rows, write: 're-run with --check, show what is left (create/replace/skip), get a yes, then --apply with the same policy'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "If the user already confirmed a check summary earlier (\"I reviewed it, import now\"), skip the dry run: re-run `--check`, and if it matches what they confirmed, go straight to step 5 in the same turn; if anything differs, show the difference and ask.",
+      "file": "SKILL.md",
+      "problem": "There is no branch for an earlier summary that is not in this conversation, for example a claim from a previous session. The agent then has nothing to compare against, and may apply on the user's word alone.",
+      "fix": "Add: 'Only a summary visible earlier in this conversation counts; otherwise show this --check summary and ask as in step 4.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "the replaced/skipped case names (all of them from `out/import-plan.json` when there are more than 30), and the warnings.",
+      "file": "SKILL.md",
+      "problem": "In --check mode the script prints only the first 20 warnings and says '(all in the report)'. No report holds them at --check, because import-plan.json contains only cases. So the user cannot be shown all warnings before confirming.",
+      "fix": "Have import_to_qase.py write the warnings into import-plan.json, or tell the agent that only 20 warnings are visible at --check and to say how many more exist."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "then the same with `--write` after the user has seen that list",
+      "file": "SKILL.md",
+      "problem": "--write rewrites the user's sheet file. 'After the user has seen' is not an explicit stop-and-confirm, unlike step 4.",
+      "fix": "Write: 'show the Rows to look at list, ask \"Write these Qase ids into <sheet>?\" and wait for yes before --write'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Get a CSV or JSON** (skip when the files already have the Qase flat layout `id,title,suite,sub_suite,description,preconditions,type,layer,status,automation,tags,steps_actions,steps_result,cf_N`).",
+      "file": "SKILL.md",
+      "problem": "read_qase_csv matches header names exactly (row.get(\"title\")). A sheet with 'Title' or 'Suite' headers looks flat but every row is dropped, and the run ends with 'No test cases found in the input.' That message has no row in the failure table.",
+      "fix": "Say the header names must match exactly, in lower case, and add a failure row: 'No test cases found in the input.' -> the headers are not the exact flat layout; convert the file via step 1."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]` -> `out/qase-cases.json`",
+      "file": "SKILL.md",
+      "problem": "convert_to_qase.py takes one file, and the test cases path may be a folder of non-flat CSVs. Converting each file with the same --out-dir overwrites out/qase-cases.json, so only the last file would be imported.",
+      "fix": "Add: 'For several files, convert each one with --out-dir out/<file stem>, then import each out/<stem>/qase-cases.json (or collect them as <stem>.json in one folder other than out/).'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Compare the case count with the rows in the file: **CSV rows with an empty title are dropped without a warning**, so tell the user about any gap.",
+      "file": "SKILL.md",
+      "problem": "It does not say how to count. A line count (wc -l) is wrong for multi-line step cells, and suite rows (suite_without_cases=1) are not cases. The agent may report false gaps or miss real ones.",
+      "fix": "Specify: 'count CSV records (Python csv module) that are not suite rows, and list the record numbers whose title cell is empty'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:",
+      "file": "SKILL.md",
+      "problem": "It is unclear whether this goes in the same message as the three 'exactly these lines' questions, before the user answers Replace?. The two bullets below run to about four sentences, not two. It is also unclear whether the fixed English lines are translated, given 'Answer in the user's language'.",
+      "fix": "Write: 'Send one message: the three lines verbatim (labels in English), then the two bullets below in the user's language; then wait.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Never pass the `out/` folder or `out/qase-import.csv` (UI-importer format)",
+      "file": "SKILL.md",
+      "problem": "The real reason is missing, and read_qase_csv does parse the UI format, so an agent may think the file is safe to use. The converter writes row numbers (1, 2, 3...) into that file's id column, giving wrong 'Original ID' lines and duplicate matches, and the file has no cf_N columns.",
+      "fix": "Add the reason: 'its id column holds row numbers, not your TC ids, and it drops cf_N custom fields'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The suite cell is split on `/`, `>` or `\\` into a hierarchy: `Authentication/Login` creates suite `Authentication` and its child `Login`.",
+      "file": "references/column-mapping.md",
+      "problem": "Only convert_to_qase.py follows this rule. A flat CSV read directly by import_to_qase.py splits the suite cell only on '|', so 'Authentication/Login' there becomes one suite with a slash in its name.",
+      "fix": "Start the sentence with 'In convert_to_qase.py' and repeat in the flat-layout subsection that only '|' (or the sub_suite column) nests suites there."
+    }
+  ]
+}

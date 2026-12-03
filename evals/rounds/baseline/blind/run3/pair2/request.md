@@ -1,0 +1,1 @@
+Yesterday the Qase upload for ./results.csv (project https://app.qase.io/project/MAP, title 'Regression Test Run Dec 2026') stopped halfway. The output said run 501 was created and the connection dropped after 2 results were posted. Please finish posting the rest of the results.

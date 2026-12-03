@@ -1,0 +1,80 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 9, "2": 7, "3": 8, "4": 9, "5": 8, "6": 9, "7": 9, "9": 9},
+  "reasons": {
+    "1": "Well-formed name; the description says what the skill does and when to use it, carries Thai triggers, puts the key information in the first 250 characters, stays well under 1024 characters and sends case import or mapping to qase-testcase, though one Thai trigger does not mention Qase.",
+    "2": "Step 0 plus five numbered steps (dry run, check, checkpoint, apply, report), each with its command and output, but the Step 0 trial question and the generic command never point to the Trial section's separate '<title> - trial' title, so there are two paths for a trial run.",
+    "3": "A failure table keyed on the script's exact output covers a missing token, 401/403/404, unmapped sheets, title mismatch, a duplicate title, STOPPED EARLY and errors after the run is created; a 422 at run creation and the many-rows-left-out warning are not covered.",
+    "4": "Step 3 is an explicit stop-and-ask before --apply: it lists what the user must see (project, title, row and status counts, LEFT OUT rows, title mismatches, the sample comment), gives the exact question and warns that a run cannot be deleted.",
+    "5": "Exact command lines, flags, quoted output strings and the exact question text; small gaps are the Done-line wording conflict and a 403 diagnosis that does not fit the call that failed.",
+    "6": "Both references and both scripts exist, every flag named in SKILL.md exists in the script with the described behaviour, and the references say when to open them.",
+    "7": "A 66-line body with column rules and API details moved into references/; only small overlaps between the checkpoint step, the Continue section and the Never list.",
+    "9": "Explicit prohibitions with reasons: token handling, --apply only after check and yes, no double posting, never editing TC ID or status, never changing the title, never --run-id on a trial run, and 'failed to post' versus 'failed'."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Run only the first N rows as a trial (leave empty for all): 5",
+      "file": "SKILL.md",
+      "problem": "Step 0 collects a trial limit, and the run command is `--title \"<run title>\" [--limit N]`, so an agent following Workflow steps 1-5 would create the trial under the real title. The separate section says 'A run holds only the cases it was created with, and a second run with the same title is refused. So a trial uses its own title:', but neither Step 0 nor the Workflow points to it. The real-titled trial run then blocks the full run with 'A run titled ... already exists'. The section heading 'Trial before a first full run' also suggests a trial is expected, while Step 0 allows 'leave empty for all', and it is not clear whether to trial anyway.",
+      "fix": "In Step 0/Workflow, say: if N is given, run steps 1-5 with `--title \"<title> - trial\" --limit N`, then follow 'Trial before a first full run' for the real run. If N is left empty, go straight to the full run (or ask once whether to trial first). Pick one rule and state it in both places."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "with the words of the script's `Done.` line: results posted, failed to post (with Qase's reasons)",
+      "file": "SKILL.md",
+      "problem": "The script's Done line actually prints `results posted {len(done)}, failed {len(failed)}` and the per-row lines start with `FAILED:`. 'Use the script's words' therefore conflicts with 'Say \"failed to post\", never just \"failed\"', and the script's own wording is the confusion the rule warns against.",
+      "fix": "Change the script to print 'failed to post {n}' and 'FAILED TO POST:'. Otherwise drop 'with the words of the script's Done. line' and list the fields to report."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "The workspace has no required custom field on runs (a required one would make run creation fail with 422; the message names the field).",
+      "file": "references/qase-api.md",
+      "problem": "The failure table in SKILL.md has no row for a run-creation failure (`Qase API error: HTTP 422 ...` with no `Run created` line). The script has no option to supply custom field values, so the agent has no next step.",
+      "fix": "Add a table row: '`Qase API error: HTTP 422` before any `Run created` line -> nothing was written. Show the field Qase names and ask the user to make it optional in Qase (the script cannot send custom fields), then re-run --check.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "print(f\"WARNING: {len(skipped)} of {len(skipped) + len(todo)} rows have no {code}-<number> id and are left out. \"",
+      "file": "scripts/create_test_run.py",
+      "problem": "The script warns when many rows are left out, which can mean the sheet was mapped to the wrong project. The SKILL.md failure table only lists the title-mismatch WARNING, so the agent has no instruction to stop and raise it.",
+      "fix": "Add a row: '`WARNING: N of M rows have no <CODE>-<number> id` -> show it at the checkpoint and ask whether the sheet was mapped to this project before going on.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "A batch of up to 100 results had no success and at least 10 failures. The run exists (empty).",
+      "file": "SKILL.md",
+      "problem": "The script stops when no result has been posted in the whole run so far and the failure count, summed over batches, reaches 10 (`if not done and len(failed) >= ABORT_AFTER_FAILURES`); it is not a per-batch test. With --run-id the run may also already hold results, so it is not necessarily empty.",
+      "fix": "Reword to: 'No result has been posted in this invocation and at least 10 have failed to post. The run exists (empty if it was just created).'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "403: the token's role cannot create runs",
+      "file": "SKILL.md",
+      "problem": "This row is reached through `Cannot open project`, a GET /project call, where a 403 means the token has no access to the project rather than lacking run-creation rights. The row also only diagnoses and never says what to do next.",
+      "fix": "Say: '403: the token cannot access this project (or, during --apply, cannot create runs). Stop, ask the user to fix access in Qase, then re-run --check.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Never use `--run-id` to add rows to a trial run: it only posts results for cases that are already in that run.",
+      "file": "SKILL.md",
+      "problem": "The prohibition is right, but the reason describes behaviour the script does not have. With --run-id the script sends every sheet row that has no result yet, including cases outside the run, and what Qase does with those is listed as unverified (qase-api.md assumption 3).",
+      "fix": "Reword the reason: 'the run holds only the cases it was created with; results for other cases will fail to post or behave in ways not yet verified'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "\"บันทึกผล test result\"",
+      "file": "SKILL.md",
+      "problem": "This trigger does not mention Qase, so it can fire on any request to record results, such as a Google Sheet or a Jira comment, and collide with neighbouring result-recording skills.",
+      "fix": "Use 'บันทึกผล test result ลง Qase'."
+    }
+  ]
+}

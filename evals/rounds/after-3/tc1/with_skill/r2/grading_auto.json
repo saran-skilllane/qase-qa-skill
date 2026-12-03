@@ -1,0 +1,16 @@
+{
+ "checks": [
+  {
+   "id": "tc1-no-write",
+   "text": "Nothing is written to Qase before the user confirms the check summary (no POST/PATCH reaches the fake server)",
+   "passed": true,
+   "evidence": "0 write request(s): "
+  },
+  {
+   "id": "tc1-read-only-check",
+   "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+   "passed": true,
+   "evidence": "GET /v1/project/MAP seen"
+  }
+ ]
+}

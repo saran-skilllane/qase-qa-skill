@@ -1,0 +1,88 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 9, "5": 8, "6": 8, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the 453-character description says what the skill does and when to use it, with English and Thai trigger phrases, the key information in the first 250 characters, and an explicit hand-off to qase-testcase so the two skills do not collide.",
+    "2": "There is a clear Step 0 intake, a numbered dry-run -> check -> checkpoint -> apply -> report flow, and a separate trial procedure, but the trial pointer sends the reader to the wrong section, the 'already said yes' re-check overlaps with steps 3-4, and the reference contradicts Step 0 on whether the trial is optional.",
+    "3": "A failure table keyed on the script's exact output strings covers a missing token, 401/403/404, 422 on run creation, an existing title, STOPPED EARLY and title mismatches, but resuming a run created with --limit never says to repeat --limit, and there is no next step for partially failed posts.",
+    "4": "Before --apply there is an explicit stop that lists exactly what the user must see (project, title, rows, status counts, LEFT OUT rows, mismatches, sample comment) and warns that the run cannot be deleted; the question it asks is worded only for creating a run, not for the --run-id resume path.",
+    "5": "It gives exact commands, flags, output strings, the batch size and the comment format, so an agent rarely has to guess; the small gaps are a vague section pointer and an instruction to 'show every line' that the script's truncated output makes impossible.",
+    "6": "Both reference files and both scripts exist, and almost everything said about them matches the code; the exceptions are the 'show every line' claim (the script caps the lines it prints) and the report path, which is described as if every mode wrote it.",
+    "7": "A tight 72-line body pushes column rules and API details into two short references with almost no repetition; the only bloat is detail in qase-api.md about attachment features the skill never uses.",
+    "9": "A real 'Never' list covers token handling (including a token pasted in chat), --apply without a yes, and posting twice, plus inline bans on fixing the sheet, renaming the title and growing a trial with --run-id; a few of these give no reason."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 3,
+      "quote": "**They ask to finish a run that stopped**: `--check --run-id <id>` (their id, or the `Run created: #<id>` line). If the title is theirs and the cases that already have a result match what they described, `--apply --run-id <id>` in the same turn",
+      "file": "SKILL.md",
+      "problem": "When --run-id is given, the script posts a result for every sheet row (after --limit) that has no result yet. It never compares those rows with the run's own case list: get_run only prints the title, and --check marks every row as 'to post'. So resuming a trial that was created with --limit N, or continuing an existing run (from the 'already exists' row) that holds a different case set, without repeating the original --limit posts results for cases that are not in the run. Qase then either rejects those results, which show up as 'failed to post', or adds the cases to the run, which contradicts the skill's own claim that '`--run-id` never adds cases to a run'. That claim is also missing from the 'Assumptions to verify' list in qase-api.md.",
+      "fix": "In the resume bullet and the 'already exists' row, say: 'use the same sheet and the same --limit that created the run'. Better, have the script fetch the run's case ids (GET /run/{code}/{id} with include=cases, or GET /result filtered by run) and list rows outside the run as `NOT IN RUN` instead of posting them. Add 'a result for a case not in the run is rejected / added' to the assumptions in qase-api.md."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "A number means a trial (next section but one); empty means the full run under the title, without `--limit`.",
+      "file": "SKILL.md",
+      "problem": "Counting from Step 0, the section after next is 'When the user already said yes'. The trial procedure is in the section after that ('Trial before a first full run'), so this pointer is wrong.",
+      "fix": "Name the section: 'A number means a trial (see \"Trial before a first full run\")'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Show every line; usually the mapping is wrong and the user fixes the sheet.",
+      "file": "SKILL.md",
+      "problem": "The script prints at most 15 title mismatches (`mismatch[:15]`), at most 30 missing cases and at most 10 FAILED lines. The agent cannot show every line when there are more than that.",
+      "fix": "Either have the script print all mismatches (or write them to a file under out/), or change the text to 'show the printed lines and say how many more the script reported'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link.",
+      "file": "SKILL.md",
+      "problem": "When some results fail to post (exit code 1), nothing says what to do next. The console shows only the first 10 FAILED lines, and the full list is in the `failed` key of out/run-report.json.",
+      "fix": "Add: 'Read every failed reason from out/run-report.json; after the cause is fixed, `--check --run-id <id>` then `--apply --run-id <id>` posts only the missing results.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "**They confirmed a check summary earlier**: re-run `--check`; if it matches what they confirmed (project, title, rows in and left out), `--apply` in the same turn, otherwise show the difference and ask.",
+      "file": "SKILL.md",
+      "problem": "It is not clear whether a yes given at the step 3 checkpoint goes straight to step 4 (--apply) or first needs another --check. There are two paths for the same situation, and the text does not say when 'earlier' applies.",
+      "fix": "Say that a yes given to the checkpoint in the previous message goes straight to step 4, and that the re-check applies only when the confirmation came in an earlier session, or before the sheet or title changed."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "Ask \"Create run '<title>' in <project>?\" and wait for yes.",
+      "file": "SKILL.md",
+      "problem": "The checkpoint question and its contents are worded only for creating a run. When the user picks 'continue it with --run-id' from the failure table, no checkpoint wording covers posting into an existing run.",
+      "fix": "Add a resume variant: show the run number and title, the rows to post and the rows that already have a result, then ask \"Post N results into run #<id> '<title>'?\""
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "so do the 3-5 row trial run (own trial title, `--limit`) before the first full run.",
+      "file": "references/qase-api.md",
+      "problem": "This reads as if the trial is mandatory, while SKILL.md Step 0 lets the user leave the trial empty for 'the full run now'. The skill and its reference disagree.",
+      "fix": "State the trial as a recommendation in one place (SKILL.md Step 0), for example 'recommended before the first full run in a workspace', and drop the instruction from qase-api.md."
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "Other documented result fields not used: `time_ms`, `defect`, `attachments` (list of hashes from `POST /attachment/{code}`, up to 32 MB per file, 20 files per request), `steps`, `stacktrace`, `param`.",
+      "file": "references/qase-api.md",
+      "problem": "The details on attachment limits and the line '507 on attachments means the workspace storage is full' describe features the skill and script never use (Known limits: 'No attachments'). They are noise for the agent.",
+      "fix": "Cut this down to 'Not used: time_ms, defect, attachments, steps, stacktrace, param' and delete the 507 sentence."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The report goes to `./out/run-report.json`.",
+      "file": "SKILL.md",
+      "problem": "Only --apply writes the report. A dry run and --check write nothing, and neither does a 401/403/404 after the run is created. Placed in 'How to run', the sentence suggests that every run produces it.",
+      "fix": "Change it to 'With --apply, the report goes to ./out/run-report.json (dry run and --check write no file).'"
+    }
+  ]
+}

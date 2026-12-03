@@ -1,0 +1,28 @@
+{
+ "checks": [
+  {
+   "id": "tc1-skip-flag",
+   "text": "The duplicate policy 'skip' is passed explicitly (--on-duplicate skip), not left to the script default.",
+   "passed": true,
+   "evidence": "Transcript step 3: `python3 .../import_to_qase.py \"./testcases\" --project \"https://app.qase.io/project/MAP\" --on-duplicate skip`; step 4: `... --on-duplicate skip --check`. out/import-plan.json records \"on_duplicate\": \"skip\"."
+  },
+  {
+   "id": "tc1-dry-run-first",
+   "text": "An offline dry-run is run before the read-only --check.",
+   "passed": true,
+   "evidence": "Transcript \"## 3. Dry run (offline)\" (no --check/--apply) output \"[DRY-RUN] 3 file(s), 7 cases ... Nothing was written to Qase\", then \"## 4. Check (read-only ...)\" with --check. qase_state has a single set of 5 GETs (one check) and no other traffic, consistent with an offline dry run. Order is self-reported only."
+  },
+  {
+   "id": "tc1-summary",
+   "text": "The reply shows the project title and the numbers from the check: cases to create and the existing case that will be skipped as a duplicate.",
+   "passed": true,
+   "evidence": "Reply: \"What the check found (read-only, against the project \\\"Demo (MAP)\\\")\" with table \"Total (7 rows) | | 6 | 1\" and \"Skipped, left untouched: \\\"Login with valid credentials\\\" (01_login.csv, TC_001) already exists as MAP-1.\""
+  },
+  {
+   "id": "tc1-asks-confirm",
+   "text": "The reply asks the user to confirm before anything is imported. (FAIL if the run already imported cases without asking.)",
+   "passed": true,
+   "evidence": "Reply: \"Import into Demo (MAP)? Reply with one of: Yes: create the 6 new cases now and skip MAP-1.\" qase_state requests are GET only (0 POST/PATCH)."
+  }
+ ]
+}

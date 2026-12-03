@@ -1,0 +1,61 @@
+{
+ "note": "after-3 re-ran qase-testcase only; no judge raised a P0 or P1. qase-create-test-run keeps its after-2 result (no agreed P1 there). P2 issues raised by 2 or more judges are listed under open for a later pass.",
+ "issues": [],
+ "open": [
+  {
+   "skill": "qase-testcase",
+   "judges": [
+    "j1",
+    "j2",
+    "j3"
+   ],
+   "summary": "Several non-flat files or Excel tabs: each conversion overwrites out/qase-cases.json, so only the last one is imported",
+   "next_fix": "Convert each source into its own --out-dir and import them one by one"
+  },
+  {
+   "skill": "qase-testcase",
+   "judges": [
+    "j1",
+    "j2",
+    "j3"
+   ],
+   "summary": "Step 7 --write rewrites the result sheet after the user has seen the list but without an explicit yes, and has no path for a result sheet in Google Sheets",
+   "next_fix": "Ask and wait for yes before --write; for a Google Sheet, export to CSV and write the TC ID column back with the Sheets connector after a yes"
+  },
+  {
+   "skill": "qase-testcase",
+   "judges": [
+    "j2",
+    "j3"
+   ],
+   "summary": "Retry give-ups (429, 5xx, network) during --check, suite creation or --apply have no matching failure row",
+   "next_fix": "Add one row: retries exhausted; wait and run --check again"
+  },
+  {
+   "skill": "qase-testcase",
+   "judges": [
+    "j1",
+    "j3"
+   ],
+   "summary": "After a 422, a replace re-run sends every matched case again and rows with no suite are created again",
+   "next_fix": "Re-run with --only on the file that failed, and keep every row in a suite"
+  },
+  {
+   "skill": "qase-create-test-run",
+   "judges": [
+    "after-2 j1 (P1)",
+    "after-2 j3"
+   ],
+   "summary": "Resuming a --limit trial run with --run-id posts results for sheet rows that are not in the run",
+   "next_fix": "Repeat the run's --limit when resuming, or have the script read the run's case list (include=cases)"
+  },
+  {
+   "skill": "qase-testcase",
+   "judges": [
+    "after-3 grader"
+   ],
+   "summary": "A step cell with a single numbered line keeps its number prefix in Qase ('1 Call the export endpoint'); multi-line cells are stripped. Present since the baseline",
+   "next_fix": "Strip a leading 'N ' from single-line step cells in qase_common.py and add a test"
+  }
+ ]
+}

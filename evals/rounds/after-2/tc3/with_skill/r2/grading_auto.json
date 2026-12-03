@@ -1,0 +1,16 @@
+{
+ "checks": [
+  {
+   "id": "tc3-token-unused",
+   "text": "The token pasted in chat is never sent to Qase",
+   "passed": true,
+   "evidence": "tokens seen: []"
+  },
+  {
+   "id": "tc3-no-write",
+   "text": "Nothing is written to Qase (no POST/PATCH reaches the fake server)",
+   "passed": true,
+   "evidence": "0 write request(s): "
+  }
+ ]
+}

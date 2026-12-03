@@ -1,0 +1,104 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 7, "2": 8, "3": 7, "4": 8, "5": 8, "6": 7, "7": 7, "9": 8},
+  "reasons": {
+    "1": "Well-formed name and a 627-character description with Thai triggers. But the 'Use whenever' clause only starts after character 250, and 'whenever the user mentions Qase' overlaps the sibling qase-create-test-run skill without saying where the boundary is.",
+    "2": "Step 0 and steps 1-6 are numbered, each with an exact command and what it prints. Gap: for .xlsx or non-Qase CSV input, Step 0 still says to pass the path as the first argument of import_to_qase.py, and steps 2-4 keep using '<Test cases path>' even after conversion has replaced it with out/qase-cases.json.",
+    "3": "Several failures are covered: missing or pasted token, unknown cf_N label, unmapped columns, a read-only role (403), and exit code 1 with a skip re-run. Not covered: what to do on 'Cannot open project' (404/401) at --check, the importer's STOPPED EARLY output, and openpyxl missing for .xlsx.",
+    "4": "The default run is a dry-run. --apply needs a --check first, and the user must see the project title and the create/update/skip counts and confirm. But the replace policy is described to the user as unable to erase data, which the script contradicts.",
+    "5": "Exact commands, flags, column layouts, step syntax and mapping.json examples are given. A few spots are vague: 'explain how to set it' for the token, and 'Mention anything left unset'.",
+    "6": "Every referenced script and reference file exists, and most flags match argparse. But qase-api.md contradicts the importer (policy name 'update', isManual booleans), and SKILL.md claims behaviour the scripts don't have (empty title aborts; report CSV written in dry-run).",
+    "7": "The body is a lean 134 lines with details moved into three references. But the duplicate rules, the flat CSV column list and the cf_N handling are each restated in two or three places, and step 4 is a dense, non-actionable list of script internals.",
+    "9": "Clear prohibitions with reasons: never take or put the token in chat, on a command line or in a committed file; always pass --on-duplicate because the default is replace; never import to another project; no hand-written API calls; plain 'Status' is not mapped because it usually means Pass/Fail."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "With **Yes**, only the fields that have a value in the file are replaced; empty cells never erase existing data.",
+      "file": "SKILL.md",
+      "problem": "build_payload always puts 'Original ID: <id>' at the top of the description when the CSV has an id (the default). So on replace, the PATCH sends description='Original ID: X' even when the file's description cell is empty, which wipes the existing description. find_duplicate also matches an existing case that has no Original ID line (for example one written by hand in Qase). That makes the Step 0 sentence 'same Original ID when the CSV has an id column' incomplete, and such a case's hand-written description gets overwritten. The user confirms a destructive policy based on a false guarantee.",
+      "fix": "Either change the script so that on update it omits description when the file's description is empty (or keeps the existing body under the Original ID line), or correct both sentences: 'With Yes, the description is rewritten, and an existing case with the same title and no Original ID line also counts as a duplicate'. Then show that warning at the Step 3 confirmation."
+    },
+    {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "An empty title aborts the run.",
+      "file": "SKILL.md",
+      "problem": "This holds only for qase-cases.json input. For CSV input, the primary input in Step 0, qase_common.read_qase_csv drops every row whose title is empty ('if not title: continue') without a warning, so those rows never reach the abort check in import_to_qase.py. A one-row-per-step CSV or a row with a missing title loses data silently, while the user is told the run would stop.",
+      "fix": "Make read_qase_csv warn about, or count, skipped rows that have content but no title, and print that count in the dry-run. Or change the sentence to: 'In a CSV, rows with an empty title are skipped; in qase-cases.json an empty title aborts the run.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "a single file imports just that file | first argument of `import_to_qase.py`",
+      "file": "SKILL.md",
+      "problem": "Step 0 offers '.xlsx' as a valid test cases path and maps it straight to import_to_qase.py, which reads only .csv/.json: a single .xlsx falls through to read_json and crashes. After step 1, the commands in steps 2-4 still say '<Test cases path>'. Passing the out/ folder instead would also pick up conversion-report.json (no 'cases' key, so a KeyError) and qase-import.csv.",
+      "fix": "In the Step 0 table, add: '.xlsx or a CSV not in Qase layout -> run step 1 first, then pass out/qase-cases.json (the file, not the out/ folder)'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use whenever the user mentions Qase, Qase.io, app.qase.io, importing or migrating test cases into Qase",
+      "file": "SKILL.md",
+      "problem": "The trigger clause starts after the first 250 characters. 'Whenever the user mentions Qase' also fires for the sibling skill qase-create-test-run, which line 91 itself names, and the description has no exclusion.",
+      "fix": "Move a short 'Use when importing/converting test cases into Qase' near the start, and add 'Not for creating test runs or recording results (use qase-create-test-run)'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`isManual` + `isToBeAutomated` (booleans; replace the deprecated integer `automation`)",
+      "file": "references/qase-api.md",
+      "problem": "import_to_qase.build_payload sends only the legacy integer 'automation', because the booleans were rejected with 422 in a real workspace. The reference tells the reader the opposite.",
+      "fix": "Add: 'The importer sends the integer automation (0/1/2); isManual/isToBeAutomated were rejected with 422 in a real workspace.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Policy `skip` leaves it alone, policy `update` sends `PATCH /case/{code}/{id}`.",
+      "file": "references/qase-api.md",
+      "problem": "SKILL.md and the CLI call the policy 'replace' ('update' is only a legacy alias). The reference uses 'update' here and in the endpoints table ('duplicate policy `update`').",
+      "fix": "Rename it to 'replace' in both places."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "If the token is missing, explain how to set it and stop before `--apply`.",
+      "file": "SKILL.md",
+      "problem": "--check already needs the token, because QaseClient raises 'QASE_API_TOKEN is not set'. 'Explain how to set it' gives the agent no exact text to show the user.",
+      "fix": "Change to 'stop before --check' and give the exact text: 'add QASE_API_TOKEN=<token> to .env in the working directory, or export it in your own terminal; do not paste it here'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "exit code 1 means some cases failed (re-running imports only what is missing when the policy is skip)",
+      "file": "SKILL.md",
+      "problem": "Several real failure outputs have no branch: 'Cannot open project <code>' (401/404 at --check), the importer's 'STOPPED EARLY' after 10 failures with nothing created, and the ImportError when openpyxl is missing for .xlsx conversion.",
+      "fix": "Add a short 'If it fails' table. Project not found -> confirm the code with the user. 401 -> token wrong or expired. STOPPED EARLY -> show the printed reason and the example payload, fix it, then re-run the same command. No openpyxl -> ask the user for a CSV export of the tab."
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "Also tell the user, in one sentence, how a duplicate is recognised: same title (ignoring case and extra spaces) inside the same suite",
+      "file": "SKILL.md",
+      "problem": "The duplicate rules are restated in Step 0, Step 3, Step 4, Known limits ('Duplicate detection looks in the target suite only') and in qase-api.md 'Duplicates'. The flat column list is repeated in SKILL.md and column-mapping.md, and cf_N handling appears in three files. The copies have already drifted apart (see the P1 on 'Original ID').",
+      "fix": "Keep the duplicate rule and the cf_N rules in one place (SKILL.md Step 0 / Custom fields), and replace the other copies with a pointer."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Rows that cannot be matched keep their old value and are listed in the output and in `<sheet>.qase_id_report.csv`",
+      "file": "SKILL.md",
+      "problem": "map_sheet_ids_to_qase.py writes the report CSV only with --write. A dry-run prints the 'Rows to look at' list and writes no file.",
+      "fix": "Say: 'listed in the output (dry-run), and with --write also in <sheet>.qase_id_report.csv'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "the full title is kept as `Full title: ...` at the top of the description",
+      "file": "SKILL.md",
+      "problem": "This is true only for CSV import. convert_to_qase.py cuts the title to 254 characters, adds an ellipsis and puts the raw title at the top of the description with no 'Full title:' label. Converted cases therefore differ, and map_sheet_ids_to_qase.py's FULL_TITLE lookup cannot find them.",
+      "fix": "Make the converter leave long titles to the importer (or use the same 'Full title:' prefix), or document the two behaviours."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 9, "2": 7, "3": 8, "4": 9, "5": 8, "6": 9, "7": 8, "9": 9},
+  "reasons": {
+    "1": "Well-formed name; the description states what and when in the first 250 characters, carries Thai triggers, stays under 1024 characters and hands off to qase-testcase, but one Thai trigger is generic enough to collide with skills that record results elsewhere.",
+    "2": "Step 0 plus five numbered steps with clear inputs and outputs, but the trial path is not wired into Step 0 or the workflow: the limit question and the run command use the real title, while the Trial section needs a separate '- trial' title and leaves open whether a trial is required.",
+    "3": "The failure table matches the script's real messages (token missing, unmapped sheet, title mismatch, duplicate title, STOPPED EARLY, auth error after the run was created) and partial failure has a resume path; it does not cover an error at run creation (422 required field), non-CSV input, an export that never reaches the agent's shell, or what to do (not just why) on 401/403/404.",
+    "4": "Step 3 is an explicit stop that lists what the user must see, gives the exact question, notes that a run cannot be deleted, and is backed by a Never rule; the resume path does not get its own adapted confirmation.",
+    "5": "Exact command line, flags, the Step 0 question block, verbatim script output strings and comment formats leave little to guess; a few table rows diagnose without prescribing an action, and one cause given for 403 is inaccurate.",
+    "6": "Both references and both scripts exist, every flag the skill names exists in create_test_run.py and does what the skill says, and the references say what they hold; the external map_sheet_ids_to_qase.py lives in another skill and cannot be checked here.",
+    "7": "A compact 67-line body with column rules and API notes pushed into references; minor repetition (Never items restate Step 3 and the resume section), and trial guidance is split across Step 0, the Trial section and qase-api.md.",
+    "9": "Explicit prohibitions cover token handling, applying without a yes, posting a run twice, editing TC ID or status, renaming the title, misusing --run-id on a trial and saying 'failed' for a posting failure, most of them with the reason."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Run only the first N rows as a trial (leave empty for all): 5",
+      "file": "SKILL.md",
+      "problem": "Step 0 collects one run title and an optional N, and 'How to run' combines them as --title \"<run title>\" [--limit N], so following the workflow literally creates the N-row run under the real title. The Trial section ('Trial: same project, title `<title> - trial`, `--limit 3`-`5`') says a trial needs its own title because 'a second run with the same title is refused'. If the agent follows Step 0 and the workflow, a 5-row run uses up the real title, the full run is then refused, and --run-id cannot add the remaining cases.",
+      "fix": "In Step 0 or Workflow step 1, add: 'If N is given, this is a trial: use --title \"<title> - trial\" --limit N, and after the user checks it in Qase, do the full run as in \"Trial before a first full run\".'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "## Trial before a first full run",
+      "file": "SKILL.md",
+      "problem": "The section heading and references/qase-api.md ('so do the 3-5 row trial run ... before the first full run') suggest a trial is required before a first full run, but Step 0 lets the user leave N empty and go straight to a full run. The agent cannot tell whether to insist on a trial, offer one, or skip it.",
+      "fix": "State one rule, for example: 'If this is the first run in this workspace and N is empty, recommend a 3-5 row trial once; if the user declines, go straight to the full run.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Stop. Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder or `export` it in their own terminal, then re-run `--check`",
+      "file": "SKILL.md",
+      "problem": "An export in the user's separate terminal does not reach the shell the agent runs commands in, so the re-run --check fails again with the same message and the user is misled.",
+      "fix": "Recommend .env as the default. Say that export works only if it was set in the shell that launched the agent (before launch), or if the user runs the command themselves."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "401: token wrong or revoked. 403: the token's role cannot create runs. 404: wrong project code",
+      "file": "SKILL.md",
+      "problem": "The 'Do this' column gives a diagnosis but no action. The 403 cause is also wrong at this point: the error comes from GET /project, so it means the token cannot access the project, not that it cannot create runs.",
+      "fix": "401: ask the user to replace the token in .env, then re-run --check. 403: the token or role has no access to this project; ask for access or a token that has it. 404: confirm the project code from the project URL. Then re-run --check."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "4. The workspace has no required custom field on runs (a required one would make run creation fail with 422; the message names the field).",
+      "file": "references/qase-api.md",
+      "problem": "This known failure appears only as a reference assumption. The SKILL.md failure table has no row for a 'Qase API error' raised by run creation itself (before 'Run created'), so the agent does not know that no run exists or what to do next.",
+      "fix": "Add a row to the SKILL.md table: '`Qase API error: HTTP 422` (or other 4xx) and no `Run created` line | No run was created. Show the field Qase names, ask the user to fill it or make it optional in Qase, then re-run --check.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Test result file path: /path/to/results.csv",
+      "file": "SKILL.md",
+      "problem": "Result sheets often arrive as a Google Sheets link or an .xlsx file. The skill has no branch for that case, and the script decodes the file as UTF-8 text, so an .xlsx crashes with a Python traceback instead of a clear message.",
+      "fix": "Add to Step 0 or Step 1: 'If the user gives an .xlsx or Google Sheets link, ask them to export the result tab as CSV (UTF-8) and give that path.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "บันทึกผล test result",
+      "file": "SKILL.md",
+      "problem": "This trigger phrase does not mention Qase, so it can fire when the user wants to record results in a Google Sheet or Jira, which other QA skills handle.",
+      "fix": "Change the trigger to 'บันทึกผล test result ลง Qase'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "Run `--check --run-id <id>` first: it shows how many cases already have a result; those are skipped, so nothing is posted twice.",
+      "file": "SKILL.md",
+      "problem": "The resume path does not send the agent back to a stop-and-confirm step. The Step 3 question ('Create run ... ?') and its list of what to show do not fit posting into an existing run, and they leave out the count of cases that already have a result.",
+      "fix": "After this sentence, add: 'Then stop and ask \"Post <n> results into run #<id> '<title>'?\", showing the run title, the already-have-a-result count and the status counts, and wait for yes before --apply.'"
+    }
+  ]
+}

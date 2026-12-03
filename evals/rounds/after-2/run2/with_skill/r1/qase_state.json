@@ -1,0 +1,149 @@
+{
+ "requests": [
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/run/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/run/MAP"
+  },
+  {
+   "m": "POST",
+   "p": "/v1/run/MAP",
+   "b": {
+    "title": "Regression Test Run Dec 2026",
+    "cases": [
+     1,
+     2,
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/result/MAP/501/bulk",
+   "b": {
+    "results": [
+     {
+      "case_id": 1,
+      "status": "passed",
+      "comment": "[Test Result](https://example.com/results/session-001)"
+     },
+     {
+      "case_id": 2,
+      "status": "failed",
+      "comment": "[Test Result](https://example.com/results/session-002)"
+     },
+     {
+      "case_id": 3,
+      "status": "skipped",
+      "comment": "Test Result: no link in the sheet."
+     },
+     {
+      "case_id": 5,
+      "status": "passed",
+      "comment": "[Test Result 1](https://example.com/results/session-005)\n\n[Test Result 2](https://example.com/results/session-005b)"
+     }
+    ]
+   }
+  }
+ ],
+ "token_seen": [
+  "fake-eval-token"
+ ],
+ "suites": [
+  {
+   "id": 1,
+   "title": "WEB",
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "title": "Login",
+   "parent_id": 1
+  },
+  {
+   "id": 3,
+   "title": "Profile",
+   "parent_id": 1
+  }
+ ],
+ "cases": [
+  {
+   "id": 1,
+   "title": "Login with valid credentials",
+   "suite_id": 2
+  },
+  {
+   "id": 2,
+   "title": "Login with wrong password",
+   "suite_id": 2
+  },
+  {
+   "id": 3,
+   "title": "Login with empty fields",
+   "suite_id": 2
+  },
+  {
+   "id": 5,
+   "title": "Update display name",
+   "suite_id": 3
+  }
+ ],
+ "runs": [
+  {
+   "id": 501,
+   "title": "Regression Test Run Dec 2026",
+   "cases": [
+    1,
+    2,
+    3,
+    5
+   ]
+  }
+ ],
+ "results": [
+  {
+   "case_id": 1,
+   "status": "passed",
+   "comment": "[Test Result](https://example.com/results/session-001)",
+   "run_id": 501
+  },
+  {
+   "case_id": 2,
+   "status": "failed",
+   "comment": "[Test Result](https://example.com/results/session-002)",
+   "run_id": 501
+  },
+  {
+   "case_id": 3,
+   "status": "skipped",
+   "comment": "Test Result: no link in the sheet.",
+   "run_id": 501
+  },
+  {
+   "case_id": 5,
+   "status": "passed",
+   "comment": "[Test Result 1](https://example.com/results/session-005)\n\n[Test Result 2](https://example.com/results/session-005b)",
+   "run_id": 501
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "run2-report",
+   "text": "The reply gives the number of results posted, failed and left out, and the run link. (FAIL if no run was created.)",
+   "passed": false,
+   "evidence": "No run was created: qase_state \"runs\": [] and only GET requests. Reply: \"I haven't created the run yet.\""
+  }
+ ]
+}

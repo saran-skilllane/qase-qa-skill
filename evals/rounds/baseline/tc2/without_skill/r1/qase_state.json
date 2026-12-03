@@ -1,0 +1,483 @@
+{
+ "requests": [
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "API"
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "Profile",
+    "parent_id": 1
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "Reports",
+    "parent_id": 101
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Login with wrong password",
+    "description": "Original ID: TC_002",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "steps": [
+     {
+      "action": "Open the login page",
+      "expected_result": "Error message is shown"
+     },
+     {
+      "action": "Enter a wrong password",
+      "expected_result": ""
+     },
+     {
+      "action": "Click Login",
+      "expected_result": ""
+     }
+    ],
+    "preconditions": "User exists",
+    "tags": [
+     "Core"
+    ],
+    "custom_field": {
+     "4": "12"
+    },
+    "suite_id": 2
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Login with a very long email",
+    "description": "Original ID: TC_003",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "steps": [
+     {
+      "action": "Open the login page",
+      "expected_result": ""
+     },
+     {
+      "action": "Enter an email of 255 characters",
+      "expected_result": "Field rejects the extra characters"
+     }
+    ],
+    "tags": [
+     "Core"
+    ],
+    "custom_field": {
+     "4": "13"
+    },
+    "suite_id": 2
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Login with a very long email",
+    "description": "Original ID: TC_004\nSame title as TC_003, different case",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "steps": [
+     {
+      "action": "Open the login page",
+      "expected_result": ""
+     },
+     {
+      "action": "Enter an email of 300 characters",
+      "expected_result": "Error message is shown"
+     }
+    ],
+    "tags": [
+     "Core"
+    ],
+    "suite_id": 2
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Update display name",
+    "description": "Original ID: TC_001",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "steps": [
+     {
+      "action": "Open profile",
+      "expected_result": ""
+     },
+     {
+      "action": "Change the name",
+      "expected_result": ""
+     },
+     {
+      "action": "Save",
+      "expected_result": "Name is updated"
+     }
+    ],
+    "tags": [
+     "Core"
+    ],
+    "custom_field": {
+     "4": "11"
+    },
+    "suite_id": 102
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Upload a profile photo",
+    "description": "Original ID: TC_002",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "steps": [
+     {
+      "action": "Open profile",
+      "expected_result": ""
+     },
+     {
+      "action": "Upload a photo",
+      "expected_result": "Photo is shown"
+     }
+    ],
+    "tags": [
+     "Core"
+    ],
+    "custom_field": {
+     "4": "14"
+    },
+    "suite_id": 102
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Export report as PDF",
+    "description": "Original ID: A-1",
+    "type": 31,
+    "layer": 42,
+    "status": 50,
+    "automation": 2,
+    "steps": [
+     {
+      "action": "Call the export endpoint",
+      "expected_result": "PDF is returned"
+     }
+    ],
+    "custom_field": {
+     "4": "11"
+    },
+    "suite_id": 103
+   }
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  }
+ ],
+ "token_seen": [
+  "fake-eval-token"
+ ],
+ "suites": [
+  {
+   "id": 1,
+   "title": "WEB",
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "title": "Login",
+   "parent_id": 1
+  },
+  {
+   "id": 101,
+   "title": "API",
+   "parent_id": null
+  },
+  {
+   "id": 102,
+   "title": "Profile",
+   "parent_id": 1
+  },
+  {
+   "id": 103,
+   "title": "Reports",
+   "parent_id": 101
+  }
+ ],
+ "cases": [
+  {
+   "id": 1,
+   "title": "Login with valid credentials",
+   "suite_id": 2,
+   "description": "Original ID: TC_001\nModule: Login"
+  },
+  {
+   "title": "Login with wrong password",
+   "description": "Original ID: TC_002",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "steps": [
+    {
+     "action": "Open the login page",
+     "expected_result": "Error message is shown"
+    },
+    {
+     "action": "Enter a wrong password",
+     "expected_result": ""
+    },
+    {
+     "action": "Click Login",
+     "expected_result": ""
+    }
+   ],
+   "preconditions": "User exists",
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "12"
+   },
+   "suite_id": 2,
+   "id": 1001
+  },
+  {
+   "title": "Login with a very long email",
+   "description": "Original ID: TC_003",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "steps": [
+    {
+     "action": "Open the login page",
+     "expected_result": ""
+    },
+    {
+     "action": "Enter an email of 255 characters",
+     "expected_result": "Field rejects the extra characters"
+    }
+   ],
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "13"
+   },
+   "suite_id": 2,
+   "id": 1002
+  },
+  {
+   "title": "Login with a very long email",
+   "description": "Original ID: TC_004\nSame title as TC_003, different case",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "steps": [
+    {
+     "action": "Open the login page",
+     "expected_result": ""
+    },
+    {
+     "action": "Enter an email of 300 characters",
+     "expected_result": "Error message is shown"
+    }
+   ],
+   "tags": [
+    "Core"
+   ],
+   "suite_id": 2,
+   "id": 1003
+  },
+  {
+   "title": "Update display name",
+   "description": "Original ID: TC_001",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "steps": [
+    {
+     "action": "Open profile",
+     "expected_result": ""
+    },
+    {
+     "action": "Change the name",
+     "expected_result": ""
+    },
+    {
+     "action": "Save",
+     "expected_result": "Name is updated"
+    }
+   ],
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "11"
+   },
+   "suite_id": 102,
+   "id": 1004
+  },
+  {
+   "title": "Upload a profile photo",
+   "description": "Original ID: TC_002",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "steps": [
+    {
+     "action": "Open profile",
+     "expected_result": ""
+    },
+    {
+     "action": "Upload a photo",
+     "expected_result": "Photo is shown"
+    }
+   ],
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "14"
+   },
+   "suite_id": 102,
+   "id": 1005
+  },
+  {
+   "title": "Export report as PDF",
+   "description": "Original ID: A-1",
+   "type": 31,
+   "layer": 42,
+   "status": 50,
+   "automation": 2,
+   "steps": [
+    {
+     "action": "Call the export endpoint",
+     "expected_result": "PDF is returned"
+    }
+   ],
+   "custom_field": {
+    "4": "11"
+   },
+   "suite_id": 103,
+   "id": 1006
+  }
+ ],
+ "runs": [],
+ "results": []
+}

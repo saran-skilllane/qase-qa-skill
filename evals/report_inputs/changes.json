@@ -1,0 +1,170 @@
+[
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "Trial runs in the same project under '<title> - trial'; a test project only if the sheet is mapped to it",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "New 'Trial before a first full run' sequence, and --run-id is never used to grow a trial run",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "Title mismatches: show every line, --allow-title-mismatch only after the user confirms",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "kind": "P2 fix",
+  "change": "Failure table, report wording 'failed to post', 'stops after a batch with no success', leftovers from one conversation removed, Do NOT clause in the description",
+  "files": "SKILL.md, references/qase-api.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "Step 0 explains exactly what Yes (replace) does: the description is rewritten with the Original ID line and same-title cases made by hand also count as duplicates",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "Dry run warns that CSV rows with an empty title are dropped silently and asks to compare the case count with the file",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "An .xlsx or Google Sheet goes through the converter first and the import uses out/qase-cases.json",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "P1 fix",
+  "change": "column-mapping.md now says select-type custom fields take the option label, as the importer does",
+  "files": "references/column-mapping.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "Behaviour",
+  "change": "--check names every case it will skip or replace with its Qase id, and --apply prints and saves each case's action and id (the blind judge preferred per-case reports in tc2)",
+  "files": "scripts/import_to_qase.py"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "P2 fix",
+  "change": "Failure table for missing token, 401/403/404, unknown cf label, 422, STOPPED EARLY, mid-apply errors and missing openpyxl; commands use python3 and the absolute skill path",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "P2 fix",
+  "change": "qase-api.md: replace (not update) and the integer automation field the importer really sends",
+  "files": "references/qase-api.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "kind": "Token",
+  "change": "Description 627 to 517 characters with a Do NOT clause; repeated custom field and suite rules removed; SKILL.md 3,055 to 2,213 tokens",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "kind": "Regression fix",
+  "change": "after-1 runs stopped before finishing a run the user asked to finish (run3 0/3). New rule: the user's own message is the yes when it confirms an earlier check or asks to finish a named run; check, then apply in the same turn",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "kind": "P1 fix",
+  "change": "Step 0 trial answer now means a '<title> - trial' run, not --limit under the real title",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "kind": "P2 fix",
+  "change": "422 before the run is created, the Done line's 'failed', what --run-id does with cases outside the run, template.md status rule",
+  "files": "SKILL.md, references/template.md"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "kind": "Behaviour",
+  "change": "--check --run-id lists each case as 'to post' or 'already has a result', and the dry run no longer says it will create a run",
+  "files": "scripts/create_test_run.py"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "kind": "P1 fix",
+  "change": "Trial: --only works only for folder input, so a single file is trialled in a test project; the trial runs --check first",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "kind": "P1 fix",
+  "change": "After a 422, re-run with the same duplicate policy (skip never retries a failed replacement)",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "kind": "P1 fix",
+  "change": "Known limits: rows with no suite go to the project root and are never checked for duplicates",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "kind": "P1 fix",
+  "change": "--check also writes out/import-plan.json with every case's planned action, shown at the checkpoint when more than 30 cases are replaced or skipped",
+  "files": "scripts/import_to_qase.py, SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "kind": "P2 fix",
+  "change": "One Google Sheet route; 'Use when' moved into the first 250 characters of the description; token export advice, Qase suite format for result sheets, out/ folder ban, flag guidance",
+  "files": "SKILL.md, references/column-mapping.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "kind": "Time fix",
+  "change": "Report straight from the --apply output and open import-plan.json only for more than 30 cases (tc2 median 86s to 74s, gate G5)",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "kind": "P2 fix",
+  "change": "After a failure or a trial, --check again and get a yes before --apply; recovery keeps the user's duplicate policy",
+  "files": "SKILL.md"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "kind": "Bug fix",
+  "change": "The import report never shows a made-up id when Qase returns fewer ids than cases sent",
+  "files": "scripts/import_to_qase.py"
+ }
+]

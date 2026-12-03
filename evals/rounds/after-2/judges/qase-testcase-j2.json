@@ -1,0 +1,112 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 7, "5": 8, "6": 8, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the 489-character description says what it does and when to use it in the first 250 characters, carries Thai trigger phrases, and points test runs to qase-create-test-run.",
+    "2": "Step 0 plus seven numbered steps, each with its command, input and output. The gaps are at the edges: several non-flat source files, the full run after a trial, and a 'two sentences' instruction that does not match the text it introduces.",
+    "3": "A specific failure table covers a missing token, 401/403/404 at check, unknown cf labels, 422 rows, STOPPED EARLY, an existing backup and missing openpyxl. Apply-time crashes other than 401/403/404, bulk id-count mismatches and recovery under the replace policy are not covered.",
+    "4": "The step 4 checkpoint is explicit and lists exactly what the user must see before saying yes. But the failure table tells the agent to re-run the same --apply command after a fix with no new check, and the local --write in step 7 has no explicit yes.",
+    "5": "Exact commands, flags, file paths and script output strings throughout. A few points are left to judgment: what counts as an 'important column', how to count rows for the gap check, and how to export a Google Sheet tab.",
+    "6": "Every script, flag and output file named exists and matches what the code does. qase-csv-format.md has no workflow branch that says when to open it, and one claim in column-mapping.md about step numbering is only conditionally true.",
+    "7": "A 73-line body with details pushed into three references, almost no repeated text, and nearly every paragraph is a rule the bare model would not know. The Step 0 path row is dense but useful.",
+    "9": "A clear Never section (token handling with a revoke procedure, no --apply without yes, no reliance on the default policy), plus inline prohibitions (out/ folder, editing user files, installing packages), mostly with reasons."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "After the user fixes those rows, re-run the same command with the same policy",
+      "file": "SKILL.md",
+      "problem": "In the failure table 'the same command' is the --apply command (the STOPPED EARLY row says the same: 'after the fix, re-run the same command (created suites are reused)'). Following it writes to Qase with changed rows and a changed plan, because created cases now count as duplicates. That contradicts the Never rule: 'Never run --apply without the user's yes to the --check output of the same command'. The agent gets two conflicting paths after a partial failure.",
+      "fix": "In both rows, change the re-run to: 're-run with --check and the same policy, show the new create/replace/skip numbers, and wait for yes before --apply (step 4)'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "`Qase API error: HTTP 401/403/404` during `--apply`",
+      "file": "SKILL.md",
+      "problem": "During --apply the script also crashes with 'Qase API error: HTTP <code>' and writes no report on other errors: a 400/422 on suite creation, 5xx or 429 after five retries while listing or creating suites, or 'HTTP 0: network error'. The table only covers 401/403/404, so the agent has no recovery for these.",
+      "fix": "Widen the row to 'Qase API error: HTTP <any code> during --apply' and give the same recovery (no report; re-run --check to see what exists), with the 401/403/404 meanings listed as a sub-case."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "and writes `out/import-report.json` with every case's action and Qase id.",
+      "file": "SKILL.md",
+      "problem": "When the bulk response returns a different number of ids than cases sent, the script records -1. The report then shows ids like 'MAP--1', and the note about it goes only into the report's warnings, not to the screen. Step 6 would relay those bogus ids as real ones.",
+      "fix": "Add a failure row: 'a qase_id ending in --1 or the warning \"bulk returned N ids for M cases\"': the cases were created but their ids are unknown; tell the user and get the ids with step 7 (map_sheet_ids_to_qase.py) or from Qase."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Fix the token or role, then re-run `--check` with `skip` to see what is left",
+      "file": "SKILL.md",
+      "problem": "If the user chose Yes (replace), a check with skip lists the replacements that never ran as 'skip' too. A follow-up apply based on that check silently drops the replacements the user asked for, and the policy changes without the user deciding it.",
+      "fix": "Re-run --check with the user's own policy; with replace, the already-replaced cases are just replaced again with the same values."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "`python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out",
+      "file": "SKILL.md",
+      "problem": "convert_to_qase.py takes one source file and always writes out/qase-cases.json. A folder of several .xlsx files or non-flat CSVs, which step 0 says goes through step 1, would overwrite that file on each conversion, so only the last file gets imported. No step covers several non-flat files.",
+      "fix": "Add: 'several source files: convert each with --out-dir out/<name>, copy each out/<name>/qase-cases.json to out/cases/<name>.json, and pass out/cases as the test cases path'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "the user checks it in Qase, then the same command without `--only`",
+      "file": "SKILL.md",
+      "problem": "After a trial, the full run's plan differs from the one shown at the checkpoint (the trial cases are now duplicates). The step does not say whether to show a new --check and ask again before the full --apply.",
+      "fix": "Write: 'then run --check without --only, show the new numbers, and ask again before the full --apply'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "then the same with `--write` after the user has seen that list",
+      "file": "SKILL.md",
+      "problem": "--write rewrites the user's own sheet. 'After the user has seen that list' only requires showing the list, not asking and waiting for a yes, unlike every other write in the skill.",
+      "fix": "Change it to: 'show the \"Rows to look at\" list, ask \"Write these Qase ids into <sheet>?\", and run --write only after yes'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "If the user already confirmed a check summary earlier (\"I reviewed it, import now\"), skip the dry run",
+      "file": "SKILL.md",
+      "problem": "'Earlier' is not limited to this conversation. If the summary came from another session, the agent cannot compare the new check with it, and nothing says what to do in that case, so a bare 'import now' could be taken as consent.",
+      "fix": "Write 'a check summary shown in this conversation'; otherwise run step 4 as normal."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:",
+      "file": "SKILL.md",
+      "problem": "The two bullets that follow hold about five sentences. The agent cannot tell whether to relay them as written or squeeze them into two sentences, and squeezing would lose the 'description is always replaced' warning.",
+      "fix": "Change it to 'Tell the user these two points, in their language, together with the questions:'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.",
+      "file": "SKILL.md",
+      "problem": "The workflow has no UI-importer branch: it says 'Never hand-write API calls or hand-build CSVs' and forbids passing out/qase-import.csv to the importer. So the agent never knows when to take this route or open this reference.",
+      "fix": "Add the trigger: 'open only when the user asks for a file to import through the Qase UI; give them out/qase-import.csv from step 1'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`1. text`, `1) text` and plain `1 text` are all accepted.",
+      "file": "references/column-mapping.md",
+      "problem": "qase_common.parse_numbered_list accepts plain 'N text' only when at least two lines are numbered 1..n in order. A one-step cell '1 Open page' keeps '1 Open page' as the action text.",
+      "fix": "Append: 'plain `1 text` only when a cell has two or more steps numbered 1, 2, 3 in order; otherwise use `1.`'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "`python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"`",
+      "file": "SKILL.md",
+      "problem": "The description promises to write Qase ids 'into a result sheet', but the script works only on a local CSV. When the result sheet is a Google Sheet, nothing says how to get it to CSV or how to write the new TC ID column back.",
+      "fix": "Add: 'Google Sheet: export the tab to <name>.csv as in step 1, run the script, then after the user says yes write back only the TC ID column with the Sheets connector'."
+    }
+  ]
+}

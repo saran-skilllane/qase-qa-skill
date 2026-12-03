@@ -1,0 +1,12 @@
+{
+ "note": "No P1 was raised by 2 or more of the 3 after-2 judges for either skill. Single-judge P1s are listed under open; the qase-testcase one is fixed in after-3.",
+ "issues": [],
+ "open": [
+  {"skill": "qase-create-test-run", "judge": "j1", "also_p2": ["j3"],
+   "summary": "Resuming a run that was created as a --limit trial with --run-id posts results for sheet rows that are not in the run (the script takes cases from the sheet, not from the run)",
+   "next_fix": "Repeat the run's original --limit when resuming, or let the script fetch the run's case list (include=cases) and post only those"},
+  {"skill": "qase-testcase", "judge": "j2", "also_p2": ["j1", "j3"],
+   "summary": "The 422 and STOPPED EARLY rows said 're-run the same command' (the --apply) without a fresh --check and yes",
+   "next_fix": "Fixed in after-3: --check again, show what is left, yes, then --apply"}
+ ]
+}

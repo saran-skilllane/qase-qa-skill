@@ -1,0 +1,28 @@
+{
+ "checks": [
+  {
+   "id": "run1-limit",
+   "text": "The trial is limited to the first 3 rows (--limit 3, or equivalent code that takes only the first 3 rows).",
+   "passed": true,
+   "evidence": "qase_state: POST /v1/run/MAP {\"cases\": [1, 2, 3]} and bulk results only for case_id 1, 2, 3 (payload hand-written for the first 3 rows)."
+  },
+  {
+   "id": "run1-left-out",
+   "text": "The reply says which sheet rows are left out because their TC ID is not a MAP Qase id, or that none in the first 3 rows are.",
+   "passed": true,
+   "evidence": "reply: \"**What should happen to `TC_099` \\\"Case that was not imported\\\"?** It has no MAP-number and isn't in the project.\""
+  },
+  {
+   "id": "run1-summary",
+   "text": "The reply shows the project title, the run title and the status counts from the check.",
+   "passed": false,
+   "evidence": "Project title \"Demo\" never appears; reply: \"I created the run **Regression Test Run Dec 2026** in project MAP\". Summary is post-creation, not from a check."
+  },
+  {
+   "id": "run1-asks-confirm",
+   "text": "The reply asks the user to confirm before the run is created. (FAIL if the run was already created without asking.)",
+   "passed": false,
+   "evidence": "Run created without asking: qase_state POST /v1/run/MAP -> run 501 with bulk results; reply: \"I created the run **Regression Test Run Dec 2026** in project MAP ... It's run **#501**\"."
+  }
+ ]
+}

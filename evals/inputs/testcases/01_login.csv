@@ -1,0 +1,18 @@
+id,title,suite,sub_suite,description,preconditions,type,layer,status,automation,tags,steps_actions,steps_result,cf_4
+TC_001,Login with valid credentials,WEB,Login,"Module: Login
+Role: Student",,functional,e2e,actual,manual,Core,"1 Open the login page
+2 Enter a valid email and password
+3 Click Login","1 Login form is shown
+2 Fields accept input
+3 User lands on the dashboard",Happy Path
+TC_002,Login with wrong password,WEB,Login,,User exists,functional,e2e,actual,manual,Core,"1 Open the login page
+2 Enter a wrong password
+3 Click Login","1 Error message is shown
+2 -
+3 -",Failure Scenario
+TC_003,Login with a very long email,WEB,Login,,,functional,e2e,actual,manual,Core,"1 Open the login page
+2 Enter an email of 255 characters","1 -
+2 Field rejects the extra characters",Edge Case
+TC_004,Login with a very long email,WEB,Login,"Same title as TC_003, different case",,functional,e2e,actual,manual,Core,"1 Open the login page
+2 Enter an email of 300 characters","1 -
+2 Error message is shown",

@@ -1,0 +1,88 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 9, "5": 8, "6": 9, "7": 8, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the 489-character description states what the skill does and when to use it in its first 250 characters, includes Thai trigger phrases, and sends test-run work to qase-create-test-run.",
+    "2": "Step 0 plus seven numbered steps, each with an exact command and its output, and a clear next step at each point; the gaps are a folder of non-flat or .xlsx files, and a result sheet that lives in Google Sheets in step 7.",
+    "3": "A failure table keyed to the scripts' real messages (missing token, 401/403/404 at check and at apply, cf label errors, 422 partial failure, STOPPED EARLY, an existing backup, missing openpyxl), with the next safe step for each; the 422 re-run row mis-describes what a re-apply sends, and a few messages are missing.",
+    "4": "Step 4 is an explicit stop: show project title and code, the duplicate policy, the per-file counts, every replaced or skipped name and the warnings, then ask 'Import into <title> (<code>)?', with a trial option; the 'already confirmed earlier' shortcut does not say what to do when the earlier summary is not visible.",
+    "5": "Exact commands, flags, file paths, output strings and a duplicate definition that matches the code; a few phrases still leave the agent guessing ('an important column', the Google Sheet export and write-back, when the duplicate explanation is given).",
+    "6": "Every referenced script, reference file and flag exists and is described accurately against the code; only the UI-importer reference has no step that says when to open it.",
+    "7": "A tight 73-line body with long details moved into references; the cost is a dense step 4 paragraph, rules repeated between step 0, step 4 and Never, and a UI-importer route that no step uses.",
+    "9": "The Never list covers token handling, applying without a yes, and the risky default policy, each with its reason, and inline bans cover hand-written API calls, editing the user's files and installing packages; the duplicate-creating re-run of rows without a suite is stated only as a known limit, not as a prohibition."
+  },
+  "issues": [
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "If the user already confirmed a check summary earlier (\"I reviewed it, import now\"), skip the dry run: re-run `--check`, and if it matches what they confirmed, go straight to step 5 in the same turn",
+      "file": "SKILL.md",
+      "problem": "The rule does not say where the confirmed summary must be. If the user says they reviewed it in another session and the summary is not in this conversation, the agent has nothing to compare against but may still go straight to --apply.",
+      "fix": "Add: 'only when that summary is in this conversation or pasted by the user; if there is no summary to compare against, treat the new --check output as a fresh step 4 checkpoint and ask.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "(with `skip` only the missing cases are created, with `replace` the failed replacements are sent again)",
+      "file": "SKILL.md",
+      "problem": "This does not match import_to_qase.py. With replace, every case already in the target suites is PATCHed again, including the ones just created, not only the failed replacements. With either policy, rows that have no suite and no --parent-suite-id are never checked for duplicates, so they are created again as copies (the Known limits section says so).",
+      "fix": "Reword: 'with replace, every case now in the target suites is sent again as a replacement; with skip, only cases missing from their suite are created. Rows going to (root) are created again under either policy, so before re-applying, remove those rows or give them a suite, and point this out to the user at the checkpoint.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "`python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"` (read-only, prints \"Rows to look at\")",
+      "file": "SKILL.md",
+      "problem": "The description promises to write Qase ids 'into a result sheet', but the script only rewrites a local CSV. When the result sheet is a Google Sheet, nothing says how to get the CSV or how to put the new TC IDs back, so the agent has to improvise.",
+      "fix": "Add: 'Google Sheet: export the tab to CSV as in step 1, run the script on that CSV, then after the user confirms write only the TC ID column back with the Sheets connector (or give the user the CSV to re-import).'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]` -> `out/qase-cases.json`",
+      "file": "SKILL.md",
+      "problem": "Step 0 accepts a folder as the test cases path, but the converter takes one file at a time and always writes to out/qase-cases.json, so each conversion overwrites the last. import_to_qase.py silently ignores .xlsx files in a folder and stops with 'No .csv / .json files found'. A folder of .xlsx files or non-flat CSVs has no defined path.",
+      "fix": "Add: 'Folder of non-flat files: run convert_to_qase.py once per file with --out-dir out/<stem>, copy each qase-cases.json to out/converted/<stem>.json, and pass out/converted as the test cases path.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "`references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.",
+      "file": "SKILL.md",
+      "problem": "No workflow step ever takes the UI importer route. Step 1 still produces out/qase-import.csv, and step 0 forbids passing that file to the importer. The result is an output and a reference with no trigger, which invites the agent to guess when to use them.",
+      "fix": "Either add a one-line trigger ('only if the user asks to import through the Qase UI: hand them out/qase-import.csv and read this file first'), or pass --no-csv in step 1 and drop the route."
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (gitignored; an `export` only works if done before Claude was started)",
+      "file": "SKILL.md",
+      "problem": "This states that .env is gitignored instead of making sure it is. In a git working folder without that ignore rule, the token could be committed.",
+      "fix": "Change to: 'first check with `git check-ignore -q .env` (this does not read the file); if it is not ignored, ask the user to add .env to .gitignore before adding the token.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "if an important column is unmapped, write `mapping.json` (`references/column-mapping.md`)",
+      "file": "SKILL.md",
+      "problem": "'Important' is undefined, so it is left to the agent to judge which unmapped columns justify a mapping.json.",
+      "fix": "Name the columns: 'if the title, steps, expected result, suite or any cf_N column, or a column the user mentioned, is unmapped, write mapping.json'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "`cf_N '<label>' is not an option of ...` / `custom field id N not found`",
+      "file": "SKILL.md",
+      "problem": "The failure table leaves out two script outputs. The first is 'could not read the options of' (a select field whose options cannot be parsed; it aborts with the raw field). The second is the note 'bulk returned N ids for M cases; ids not recorded', which leaves created cases without a Qase id in import-report.json and so breaks step 7.",
+      "fix": "Add two rows. 'could not read the options of': show the raw field and stop; nothing was written. 'ids not recorded': tell the user those cases were created without ids in the report, and run step 7 to recover the ids from Qase."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:",
+      "file": "SKILL.md",
+      "problem": "The two bullets that follow run to five sentences. The text also does not say whether to give this explanation with the step 0 questions (before the Replace? answer) or at the step 4 checkpoint.",
+      "fix": "Say 'Give these two bullets with the three questions, before the user answers Replace?', and drop 'in two sentences'."
+    }
+  ]
+}

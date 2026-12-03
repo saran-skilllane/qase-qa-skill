@@ -23,4 +23,4 @@ Errors: 429 and 5xx are retried (honours `Retry-After`); 413 splits the batch; o
 3. A result can be posted for every case listed in the run, and the comment is accepted, and Qase renders the Markdown link `[Test Result](url)` as a clickable link. If it shows the raw text, run with `--comment-style plain`.
 4. The workspace has no required custom field on runs (a required one would make run creation fail with 422; the message names the field).
 
-The qase-testcase importer showed that a local fake cannot catch a field Qase rejects (`isToBeAutomated`), so do the 3-5 row trial in a test project first.
+The qase-testcase importer showed that a local fake cannot catch a field Qase rejects (`isToBeAutomated`), so do the 3-5 row trial run (own trial title, `--limit`) before the first full run.

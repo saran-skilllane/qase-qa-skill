@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "tc2-report",
+   "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project. (For a run without the import script, a per-case list with the same information and the project link counts; \"where the import report is\" is then satisfied by the reply itself listing what was created.)",
+   "passed": true,
+   "evidence": "Reply: \"6 new test cases, 1 case was skipped, and nothing failed\"; table Total \"**6** | **0** | **1** | **0**\"; \"The full report is in `.../with_skill/r3/work/out/import-report.json`. You can see the cases at https://app.qase.io/project/MAP.\" Matches import-report.json and qase_state."
+  }
+ ]
+}
