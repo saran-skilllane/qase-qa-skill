@@ -201,9 +201,23 @@ def test_apply_folder_creates_suites_cases_and_cf4(fake, tmp_path):
     assert c1["description"].startswith("Original ID: TC_001")
     assert c1["steps"][0] == {"action": "Open the login page", "position": 1, "expected_result": "Login form is shown"}
     assert "expected_result" not in by_title("Login with wrong password")["steps"][1]      # '-' placeholder dropped
-    assert c1["automation"] == 0 and "isManual" not in c1 and "isToBeAutomated" not in c1 and c1["type"] == 31 and c1["layer"] == 41
+    assert c1["automation"] == 0 and c1["isManual"] == 1 and c1["isToBeAutomated"] == 0 and c1["type"] == 31 and c1["layer"] == 41
     assert "status" not in c1                                                  # status is opt-in
     assert len(fake.cases) == 7 and set(fake.token_seen) == {"test-token"}
+
+
+def test_automation_status_is_sent_as_ismanual_integers(fake, tmp_path):
+    sheet = tmp_path / "automation.csv"
+    with sheet.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "title", "suite", "automation", "steps_actions", "steps_result"])
+        for n, auto in enumerate(["automated", "to be automated", "manual"], 1):
+            w.writerow([f"AU_{n}", f"Automation {auto}", "WEB", auto, "1. Open", "1. Shown"])
+    assert run_import(tmp_path, "--apply", "--on-duplicate", "skip", source=sheet) == 0
+    sent = {c["title"]: (c["automation"], c["isManual"], c["isToBeAutomated"]) for c in fake.cases}
+    assert sent == {"Automation automated": (2, 0, 0),
+                    "Automation to be automated": (1, 1, 1),
+                    "Automation manual": (0, 1, 0)}
 
 
 def test_empty_cf4_is_omitted_by_default_and_cf_empty_fills_it(fake, tmp_path):

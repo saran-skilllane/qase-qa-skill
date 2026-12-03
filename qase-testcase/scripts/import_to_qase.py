@@ -252,9 +252,11 @@ def build_payload(c: Dict[str, Any], enum_ids: Dict[str, Dict[str, int]], suite_
             p[f] = ident
     auto = c.get("automation")
     if auto in ("is-not-automated", "to-be-automated", "automated"):
-        # Only the legacy integer is sent: it is what Qase accepted in a real workspace. The newer boolean
-        # fields isManual / isToBeAutomated were rejected there with 422 "Allowed values: 0, 1".
+        # Workspaces where "automation" is deprecated ignore it and read isManual / isToBeAutomated instead;
+        # those take the integers 0/1 (booleans are refused with 422 "Allowed values: 0, 1").
         p["automation"] = {"is-not-automated": 0, "to-be-automated": 1, "automated": 2}[auto]
+        p["isManual"] = 0 if auto == "automated" else 1
+        p["isToBeAutomated"] = 1 if auto == "to-be-automated" else 0
     if suite_id:
         p["suite_id"] = suite_id
     if c.get("tags"):
