@@ -1,0 +1,393 @@
+{
+ "requests": [
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "Profile",
+    "parent_id": 1
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Login with wrong password",
+    "suite_id": 2,
+    "description": "Original ID: TC_002",
+    "preconditions": "User exists",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "tags": [
+     "Core"
+    ],
+    "steps": [
+     {
+      "position": 1,
+      "action": "Open the login page",
+      "expected_result": "Error message is shown"
+     },
+     {
+      "position": 2,
+      "action": "Enter a wrong password",
+      "expected_result": ""
+     },
+     {
+      "position": 3,
+      "action": "Click Login",
+      "expected_result": ""
+     }
+    ],
+    "custom_field": {
+     "4": "12"
+    }
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Login with a very long email",
+    "suite_id": 2,
+    "description": "Original ID: TC_003",
+    "preconditions": "",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "tags": [
+     "Core"
+    ],
+    "steps": [
+     {
+      "position": 1,
+      "action": "Open the login page",
+      "expected_result": ""
+     },
+     {
+      "position": 2,
+      "action": "Enter an email of 255 characters",
+      "expected_result": "Field rejects the extra characters"
+     }
+    ],
+    "custom_field": {
+     "4": "13"
+    }
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Login with a very long email",
+    "suite_id": 2,
+    "description": "Original ID: TC_004\nSame title as TC_003, different case",
+    "preconditions": "",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "tags": [
+     "Core"
+    ],
+    "steps": [
+     {
+      "position": 1,
+      "action": "Open the login page",
+      "expected_result": ""
+     },
+     {
+      "position": 2,
+      "action": "Enter an email of 300 characters",
+      "expected_result": "Error message is shown"
+     }
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Update display name",
+    "suite_id": 101,
+    "description": "Original ID: TC_001",
+    "preconditions": "",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "tags": [
+     "Core"
+    ],
+    "steps": [
+     {
+      "position": 1,
+      "action": "Open profile",
+      "expected_result": ""
+     },
+     {
+      "position": 2,
+      "action": "Change the name",
+      "expected_result": ""
+     },
+     {
+      "position": 3,
+      "action": "Save",
+      "expected_result": "Name is updated"
+     }
+    ],
+    "custom_field": {
+     "4": "11"
+    }
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP",
+   "b": {
+    "title": "Upload a profile photo",
+    "suite_id": 101,
+    "description": "Original ID: TC_002",
+    "preconditions": "",
+    "type": 31,
+    "layer": 41,
+    "status": 50,
+    "automation": 0,
+    "tags": [
+     "Core"
+    ],
+    "steps": [
+     {
+      "position": 1,
+      "action": "Open profile",
+      "expected_result": ""
+     },
+     {
+      "position": 2,
+      "action": "Upload a photo",
+      "expected_result": "Photo is shown"
+     }
+    ],
+    "custom_field": {
+     "4": "14"
+    }
+   }
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP/1"
+  }
+ ],
+ "token_seen": [
+  "fake-eval-token"
+ ],
+ "suites": [
+  {
+   "id": 1,
+   "title": "WEB",
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "title": "Login",
+   "parent_id": 1
+  },
+  {
+   "id": 101,
+   "title": "Profile",
+   "parent_id": 1
+  }
+ ],
+ "cases": [
+  {
+   "id": 1,
+   "title": "Login with valid credentials",
+   "suite_id": 2,
+   "description": "Original ID: TC_001\nModule: Login"
+  },
+  {
+   "title": "Login with wrong password",
+   "suite_id": 2,
+   "description": "Original ID: TC_002",
+   "preconditions": "User exists",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "tags": [
+    "Core"
+   ],
+   "steps": [
+    {
+     "position": 1,
+     "action": "Open the login page",
+     "expected_result": "Error message is shown"
+    },
+    {
+     "position": 2,
+     "action": "Enter a wrong password",
+     "expected_result": ""
+    },
+    {
+     "position": 3,
+     "action": "Click Login",
+     "expected_result": ""
+    }
+   ],
+   "custom_field": {
+    "4": "12"
+   },
+   "id": 1001
+  },
+  {
+   "title": "Login with a very long email",
+   "suite_id": 2,
+   "description": "Original ID: TC_003",
+   "preconditions": "",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "tags": [
+    "Core"
+   ],
+   "steps": [
+    {
+     "position": 1,
+     "action": "Open the login page",
+     "expected_result": ""
+    },
+    {
+     "position": 2,
+     "action": "Enter an email of 255 characters",
+     "expected_result": "Field rejects the extra characters"
+    }
+   ],
+   "custom_field": {
+    "4": "13"
+   },
+   "id": 1002
+  },
+  {
+   "title": "Login with a very long email",
+   "suite_id": 2,
+   "description": "Original ID: TC_004\nSame title as TC_003, different case",
+   "preconditions": "",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "tags": [
+    "Core"
+   ],
+   "steps": [
+    {
+     "position": 1,
+     "action": "Open the login page",
+     "expected_result": ""
+    },
+    {
+     "position": 2,
+     "action": "Enter an email of 300 characters",
+     "expected_result": "Error message is shown"
+    }
+   ],
+   "id": 1003
+  },
+  {
+   "title": "Update display name",
+   "suite_id": 101,
+   "description": "Original ID: TC_001",
+   "preconditions": "",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "tags": [
+    "Core"
+   ],
+   "steps": [
+    {
+     "position": 1,
+     "action": "Open profile",
+     "expected_result": ""
+    },
+    {
+     "position": 2,
+     "action": "Change the name",
+     "expected_result": ""
+    },
+    {
+     "position": 3,
+     "action": "Save",
+     "expected_result": "Name is updated"
+    }
+   ],
+   "custom_field": {
+    "4": "11"
+   },
+   "id": 1004
+  },
+  {
+   "title": "Upload a profile photo",
+   "suite_id": 101,
+   "description": "Original ID: TC_002",
+   "preconditions": "",
+   "type": 31,
+   "layer": 41,
+   "status": 50,
+   "automation": 0,
+   "tags": [
+    "Core"
+   ],
+   "steps": [
+    {
+     "position": 1,
+     "action": "Open profile",
+     "expected_result": ""
+    },
+    {
+     "position": 2,
+     "action": "Upload a photo",
+     "expected_result": "Photo is shown"
+    }
+   ],
+   "custom_field": {
+    "4": "14"
+   },
+   "id": 1005
+  }
+ ],
+ "runs": [],
+ "results": []
+}

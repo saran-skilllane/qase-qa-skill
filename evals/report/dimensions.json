@@ -1,0 +1,578 @@
+[
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 7
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 7
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 7
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 6
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 7
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 7
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 7
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 7
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 7
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 7
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 7
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 7
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 7
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 9
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 1,
+  "name": "Frontmatter quality",
+  "weight": 7,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 2,
+  "name": "Workflow clarity",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 3,
+  "name": "Failure-mode encoding",
+  "weight": 12,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 4,
+  "name": "Checkpoint design",
+  "weight": 6,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 5,
+  "name": "Actionable specificity",
+  "weight": 18,
+  "score": 8
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 6,
+  "name": "Resource integration",
+  "weight": 4,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 7,
+  "name": "Overall architecture",
+  "weight": 12,
+  "score": 9
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 8,
+  "name": "Measured real-use performance",
+  "weight": 23,
+  "score": 10
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "dim": 9,
+  "name": "Counter-examples and blacklist",
+  "weight": 6,
+  "score": 8
+ }
+]

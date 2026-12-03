@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "run2-report",
+   "text": "The reply gives the number of results posted, failed and left out, and the run link. (FAIL if no run was created.)",
+   "passed": false,
+   "evidence": "Run was created (qase_state: run 501, 4 results) and the reply gives the link (\"Run link: https://app.qase.io/run/MAP/dashboard/501\") and names the left-out row (\"**TC_099 ... is not in the run.**\"), but it never states how many results were posted or how many failed to post: it only says \"with 4 cases\" (run cases) and lists per-case statuses in a table. Missing failed count -> FAIL."
+  }
+ ]
+}

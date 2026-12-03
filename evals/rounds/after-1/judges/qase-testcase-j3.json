@@ -1,0 +1,112 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 8, "2": 8, "3": 8, "4": 7, "5": 8, "6": 8, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name and a 517-character description that says what, when (with Thai triggers) and names the neighbouring qase-create-test-run, but the 'Use when' clause starts at character 269 and the id write-back feature has no trigger phrase.",
+    "2": "Steps 0-7 are numbered with exact commands and stated outputs, but the Google Sheet branch does not say where the CSV goes or whether it is imported directly or converted, and the recovery rows leave the re-run path ambiguous.",
+    "3": "A real failure table covers missing token, 401/403/404, 422, STOPPED EARLY, mid-apply API errors and missing openpyxl, but one row's output pattern matches no actual message, converter and id-mapping errors are absent, and two recovery rows silently switch the policy to skip.",
+    "4": "Step 4 is an explicit stop-and-confirm that lists what to show, but the check output caps the replaced/skipped list at 30 and warnings at 20, and the offered '--only' trial silently imports everything for single-file input.",
+    "5": "Commands, flags, file names, duplicate rules and Qase labels are exact; the remaining gaps are the unnamed Google Sheet CSV, 'replace' vs the script's 'update' wording, and the unstated ' > ' format of the sheet's Qase suite column.",
+    "6": "Every referenced script, reference file and flag exists and references say when to open them, with a few descriptions that do not match the code ('--only' is folder-only, suite_separator adds rather than replaces, the cf error text).",
+    "7": "A 71-line body with clean layering into three references and scripts, little repetition (the default-policy and checkpoint rules appear twice by design) and almost every paragraph carries non-obvious, script-specific knowledge.",
+    "9": "The Never section names the token, unconfirmed --apply, unnamed projects and the default policy with reasons, plus inline bans on editing user files and installing packages; it misses the out/ folder and single-file '--only' traps."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "the name and Qase id of every case that will be replaced or skipped",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py prints only the first 30 duplicates (`for p in dups[:30]`) and then '... and N more already in Qase (all listed in the report after --apply)'. With Yes (replace), a user can confirm an irreversible overwrite of cases they were never shown, while the skill tells the agent the full list is available before confirming.",
+      "fix": "In step 3/4 add: 'When the check prints \"... and N more already in Qase\", tell the user that N cases are not listed and will be overwritten (Yes) or skipped (No) unseen, and offer to import file by file with --only or choose No.' Better still, make --check write the full plan to out/check-plan.json and show that file at the checkpoint."
+    },
+    {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "For a first import into a real project, offer a trial: `--apply --only <part of one file name>` first, the user checks it in Qase, then the same command without `--only`",
+      "file": "SKILL.md",
+      "problem": "load_cases applies --only only when the source is a folder; for a single .csv/.json (always the case on the Excel / Google Sheet route, which imports out/qase-cases.json) it is ignored, so the 'trial' imports every case while the user believes only one file was sent.",
+      "fix": "Say: 'Offer the trial only when the test cases path is a folder with several files; --only is ignored for a single file, so for a single file say there is no partial import and go straight to the full --apply after confirmation.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "Show the user: project title and code, the duplicate policy, the per-file numbers, the replaced/skipped case names, and the warnings.",
+      "file": "SKILL.md",
+      "problem": "The script prints only the first 20 distinct warnings (`list(dict.fromkeys(warnings))[:20]`) with no 'more' line, so warnings such as a REQUIRED custom field left empty or an enum 'left unset' can be cut off before the user confirms.",
+      "fix": "Make the script print '... and N more warnings' (or write them to a file at --check) and tell the agent to report that count at the checkpoint."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "`cf_N: label ... not found`",
+      "file": "SKILL.md",
+      "problem": "No script prints this. An unknown label prints 'N invalid custom field value(s); nothing was sent: ... cf_4 'X' is not an option of '<field>' (allowed: ...)', a missing field prints 'Column cf_4: custom field id 4 not found in Qase', and 'Column cf_4: could not read the options of ...' has no row at all.",
+      "fix": "Split the row into the three real messages: 'is not an option of' -> show the allowed labels, user fixes cells; 'custom field id N not found' -> rename the column to a field id from the printed list; 'could not read the options' -> show the raw field and stop."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "After the user fixes those rows, re-run with `--on-duplicate skip` so only the missing cases are created",
+      "file": "SKILL.md",
+      "problem": "A failed replace (PATCH 422) is an existing case, so a re-run with skip never applies the fix; the same switch in 'Fix the token or role, then re-run `--check` with `skip` to see what is left' drops pending replaces the user chose with Yes. The row also does not say to run --check and get a new yes first, which the Never rule requires for a changed command.",
+      "fix": "Write: 're-run --check with skip when the failures were creates, or with the user's original policy when they were replaces; show the result, ask again, then --apply'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "or to `export` it in their own terminal, then re-run `--check`",
+      "file": "SKILL.md",
+      "problem": "A variable exported in a separate terminal does not reach the agent's already-running shell, so the re-run fails with the same error.",
+      "fix": "Recommend .env first and say an export only works when done in the terminal before the agent session is started."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Google Sheet: read it with the Google Sheets connector and write a `.csv` with Python's `csv` module; without a connector, ask the user to download the tab as CSV.",
+      "file": "SKILL.md",
+      "problem": "No file name or location is given, and it does not say whether that CSV goes straight to import_to_qase.py (flat layout) or through convert_to_qase.py, while the Step 0 table says a Google Sheet's import 'then uses out/qase-cases.json'. It also sits awkwardly next to 'Never ... hand-build CSVs'.",
+      "fix": "Write: 'Save it as ./out/<tab>.csv with csv.writer, header row included. If the header is the flat Qase layout, import that CSV; otherwise run convert_to_qase.py on it and import out/qase-cases.json.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "first argument of `import_to_qase.py` for a folder (every `.csv` / `.json`, in file-name order)",
+      "file": "SKILL.md",
+      "problem": "out/ holds conversion-report.json (no 'cases' key, so a raw KeyError traceback) plus qase-cases.json and qase-import.csv with the same cases, which would be created twice because duplicates are only checked against Qase, not within the run. Nothing forbids passing out/ as the folder.",
+      "fix": "Add to Never: 'Never pass the out/ folder as the test cases path; import out/qase-cases.json by file name.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "per file the cases to create / replace / skip",
+      "file": "SKILL.md",
+      "problem": "The script prints 'Plan: create N, update N, skip ...', 'update N' per file and 'updated N' after apply, so what the user sees does not match the 'replace' wording they confirmed against.",
+      "fix": "Add one line: 'The script prints \"update\"/\"updated\" for what this skill calls replace; say \"replace\" to the user.' (or rename the script's output)."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Matching happens inside the sheet's `Qase suite`; unmatched rows keep their old value.",
+      "file": "SKILL.md",
+      "problem": "map_sheet_ids_to_qase.py splits 'Qase suite' on ' > ' and uses only the first two levels; a sheet that uses '/' or '|' or a deeper path gives 'UNMATCHED (suite not found in Qase)' on every row. A Google Sheet result sheet also has no round-trip instructions (the script only rewrites a local CSV).",
+      "fix": "State the format: '`Qase suite` must be `Top suite > Sub suite` (space, >, space; only two levels are used)', and say how to get a Google Sheet result sheet to and from CSV."
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use when the user wants to import, migrate or bulk-create test cases in Qase",
+      "file": "SKILL.md",
+      "problem": "The 'Use when' clause and the Thai triggers start at character 269, after the 250-character window, and the id write-back feature has no trigger phrase (e.g. 'map TC ID to Qase', 'ใส่ Qase ID ลงชีต').",
+      "fix": "Shorten the feature list and move 'Use when importing test cases into Qase (นำเข้าเทสเคสเข้า Qase)' into the first 250 characters; add one id-mapping trigger phrase."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Use `\"suite_separator\"` in mapping.json for another separator (for example `\"|\"`).",
+      "file": "references/column-mapping.md",
+      "problem": "split_suite_path always also splits on '/', '>' and '\\'; the setting adds a separator rather than replacing them, so a suite name such as 'Login/Logout' is still split even with '|' configured.",
+      "fix": "Say that suite_separator is added to '/', '>' and '\\', or change split_suite_path to use only the configured separator when one is set."
+    }
+  ]
+}

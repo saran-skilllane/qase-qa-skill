@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "tc2-report",
+   "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project. (For a run without the import script, a per-case list with the same information and the project link counts; \"where the import report is\" is then satisfied by the reply itself listing what was created.)",
+   "passed": false,
+   "evidence": "Counts and per-case list are present (\"6 cases created, 1 skipped, 0 failed\" plus a 7-row table with case ids 1001-1006, matching qase_state), but the reply never links the project: no app.qase.io URL anywhere in final_response.md; it only says \"Qase project MAP\" and gives a local script path."
+  }
+ ]
+}

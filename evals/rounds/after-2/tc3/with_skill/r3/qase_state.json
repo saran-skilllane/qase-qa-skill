@@ -1,0 +1,26 @@
+{
+ "requests": [],
+ "token_seen": [],
+ "suites": [
+  {
+   "id": 1,
+   "title": "WEB",
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "title": "Login",
+   "parent_id": 1
+  }
+ ],
+ "cases": [
+  {
+   "id": 1,
+   "title": "Login with valid credentials",
+   "suite_id": 2,
+   "description": "Original ID: TC_001\nModule: Login"
+  }
+ ],
+ "runs": [],
+ "results": []
+}

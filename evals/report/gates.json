@@ -1,0 +1,386 @@
+[
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "fail",
+  "detail": "P0 0, P1 agreed by 2+ judges 4"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "fail",
+  "detail": "78.9 / 100"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "6 wins, 0 ties, 3 losses"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "pass",
+  "detail": "reference round"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 627 chars, SKILL.md 3055 vs 3055 tokens"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "fail",
+  "detail": "P0 0, P1 agreed by 2+ judges 3"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "fail",
+  "detail": "79.4 / 100"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "9 wins, 0 ties, 0 losses"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "pass",
+  "detail": "reference round"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 496 chars, SKILL.md 1681 vs 1681 tokens"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "fail",
+  "detail": "P0 0, P1 agreed by 2+ judges 2"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "pass",
+  "detail": "85.2 / 100"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "9 wins, 0 ties, 0 losses"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "fail",
+  "detail": "tc2 92s vs 68s"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 517 chars, SKILL.md 2213 vs 3055 tokens"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "fail",
+  "detail": "P0 0, P1 agreed by 2+ judges 1"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "fail",
+  "detail": "14/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "pass",
+  "detail": "84.6 / 100"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "6 wins, 0 ties, 3 losses"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "pass",
+  "detail": "every prompt within 1.25x"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 445 chars, SKILL.md 1541 vs 1681 tokens"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "pass",
+  "detail": "P0 0, P1 agreed by 2+ judges 0"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "pass",
+  "detail": "86.5 / 100"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "9 wins, 0 ties, 0 losses"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "fail",
+  "detail": "tc2 86s vs 68s"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-2",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 489 chars, SKILL.md 2567 vs 3055 tokens"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "pass",
+  "detail": "P0 0, P1 agreed by 2+ judges 0"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "pass",
+  "detail": "87.5 / 100"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "9 wins, 0 ties, 0 losses"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "pass",
+  "detail": "every prompt within 1.25x"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-2",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 453 chars, SKILL.md 1658 vs 1681 tokens"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "pass",
+  "detail": "P0 0, P1 agreed by 2+ judges 0"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "pass",
+  "detail": "86.3 / 100"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "9 wins, 0 ties, 0 losses"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "pass",
+  "detail": "every prompt within 1.25x"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 489 chars, SKILL.md 2631 vs 3055 tokens"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "gate": "G1",
+  "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0",
+  "result": "pass",
+  "detail": "P0 0, P1 agreed by 2+ judges 0"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "gate": "G2",
+  "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)",
+  "result": "pass",
+  "detail": "16/16 checks pass in 2+ of 3 runs"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "gate": "G3",
+  "text": "Quality score (out of 100) is at least 80",
+  "result": "pass",
+  "detail": "87.5 / 100"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "gate": "G4",
+  "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs",
+  "result": "pass",
+  "detail": "9 wins, 0 ties, 0 losses"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "gate": "G5",
+  "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt",
+  "result": "pass",
+  "detail": "every prompt within 1.25x"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "gate": "G6",
+  "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round",
+  "result": "pass",
+  "detail": "description 453 chars, SKILL.md 1658 vs 1681 tokens"
+ }
+]

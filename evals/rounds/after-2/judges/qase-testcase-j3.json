@@ -1,0 +1,80 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 9, "2": 8, "3": 9, "4": 9, "5": 8, "6": 8, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the description states what and when in the first 250 characters, carries Thai and English trigger phrases, stays well under 1024 characters and fences off the neighbouring qase-create-test-run skill.",
+    "2": "Steps 0-7 are numbered with clear inputs, outputs and the next action, but the re-run paths after a partial failure, a 401/403 stop and a trial import leave it unclear whether a fresh --check and yes are needed, and step 7 only handles a local CSV.",
+    "3": "A dedicated failure table maps the script's actual messages (missing token, 401/403/404, unknown cf_N label, 422, STOPPED EARLY, existing backup, missing openpyxl) to actions, and the dry run warns about silently dropped empty-title rows; only the 'could not read the options' custom-field abort is missing.",
+    "4": "Step 4 is an explicit stop that lists exactly what the user must see (project title and code, policy, per-file numbers, every replaced/skipped case, warnings) and the exact question, backed by a Never rule; step 7 writes only after the list was shown, with a backup.",
+    "5": "Commands, flags, output paths and the duplicate rule are exact and checked against the code, with a few soft spots such as 'an important column' and the unspecified Google Sheets connector call.",
+    "6": "Every referenced script, flag and reference file exists and is described with when to open it; two descriptions are slightly off from the code (folder input file selection, plain '1 text' step numbering).",
+    "7": "A 73-line body with the workflow, failure table, prohibitions and limits, and the details pushed one level down into three focused references; little redundancy and nothing added just for show.",
+    "9": "The Never section prohibits token handling, unconfirmed --apply and reliance on the default policy, and other prohibitions (no hand-built CSVs, no editing user files, no installing packages, never pass out/) appear inline; most carry a reason, but they are spread across the body rather than collected."
+  },
+  "issues": [
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "After the user fixes those rows, re-run the same command with the same policy: with `skip` only the missing cases are created, with `replace` the failed replacements are sent again",
+      "file": "SKILL.md",
+      "problem": "'The same command' is the --apply command, but after the file was edited its plan no longer matches the confirmed check, so this conflicts with 'Never run `--apply` without the user's yes to the `--check` output of the same command'. The STOPPED EARLY row ('re-run the same command') has the same gap. The row is also incomplete: with `replace`, every case created in the first run is now found as a duplicate and PATCHed again, and failed creates are created, not just 'failed replacements sent again'.",
+      "fix": "Say: after the fix, re-run `--check` with the same policy, show the new plan (with replace, the cases created in the first run will show as 'replace'), and run `--apply` only after the user's yes. Apply the same wording to the STOPPED EARLY row."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Fix the token or role, then re-run `--check` with `skip` to see what is left",
+      "file": "SKILL.md",
+      "problem": "It switches to `skip` even when the user chose Yes (`replace`) in step 0, and does not say which policy the follow-up --apply uses. An agent that keeps `skip` would silently drop the replacements the user asked for.",
+      "fix": "State that `skip` is only a diagnostic to see which cases already exist, and that the follow-up --check/--apply uses the policy the user chose in step 0 (with `replace`, cases created before the stop are re-sent unchanged)."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "then the same command without `--only` (with `skip`, the trial cases are skipped as duplicates)",
+      "file": "SKILL.md",
+      "problem": "The user only saw the --check output for the --only subset, so the full run has no confirmed check of its own. Also, rows with no suite (and no --parent-suite-id) are never duplicate-checked (Known limits), so those trial cases would be created again instead of skipped.",
+      "fix": "Say: after the trial, run `--check` without `--only`, show that plan and wait for yes before `--apply`; note that the 'skipped as duplicates' promise holds only for cases that have a suite."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "if an important column is unmapped, write `mapping.json` (`references/column-mapping.md`)",
+      "file": "SKILL.md",
+      "problem": "'Important' is left to judgment, so the agent has to guess which unmapped columns justify a mapping.json.",
+      "fix": "Name them: title, steps, expected, suite, id, or any column the user says must reach Qase; ask the user about any other unmapped column instead of deciding alone."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "first argument of `import_to_qase.py` for a folder (every `.csv` / `.json`, in file-name order)",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py skips files whose names start with `_` or `.`, and reads every .json as `read_json(f)[\"cases\"]`, so a stray JSON in the folder (for example mapping.json or conversion-report.json) aborts with a KeyError traceback that the failure table does not cover.",
+      "fix": "Add: files starting with `_` or `.` are ignored; every .json in the folder must be a qase-cases.json, so keep mapping.json and reports outside the test-case folder."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`1. text`, `1) text` and plain `1 text` are all accepted.",
+      "file": "references/column-mapping.md",
+      "problem": "parse_numbered_list accepts the plain `1 text` form only when the cell has at least two lines numbered exactly 1..n; a single-line '1 Open the page' is kept as the step text with its number.",
+      "fix": "Add: plain `N text` numbering is recognised only for two or more lines numbered 1, 2, 3... in order; otherwise use `1.` or `1)`."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"",
+      "file": "SKILL.md",
+      "problem": "The script reads and rewrites only a local CSV. Step 7 does not say what to do when the result sheet is a Google Sheet (export the tab, then write the new TC ID column back), so the agent must improvise a write to the user's sheet with no stated checkpoint.",
+      "fix": "Add: for a Google Sheet, export the tab to CSV as in step 1, run the dry run, and after the user's yes either write only the TC ID column back with the Sheets connector or hand the user the rewritten CSV."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "`cf_N '<label>' is not an option of ...` / `custom field id N not found`",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py also aborts with \"Column cf_N: could not read the options of '<title>'\" plus the raw field JSON (an unparsed select-field shape, assumption 2 in qase-api.md). The table has no row for it, so the agent has no next step.",
+      "fix": "Add a row: show the raw field the script printed, tell the user the importer cannot read that field's options, and either drop the cf_N column or stop and report it; nothing was written."
+    }
+  ]
+}

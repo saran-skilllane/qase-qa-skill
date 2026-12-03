@@ -1,0 +1,144 @@
+{
+  "skill": "qase-testcase",
+  "scores": {"1": 7, "2": 7, "3": 6, "4": 8, "5": 8, "6": 6, "7": 7, "9": 7},
+  "reasons": {
+    "1": "Well-formed name and a description of about 630 characters that says what and when, with Thai triggers, but the 'when' starts after character 250, 'whenever the user mentions Qase' overlaps the neighbouring qase-create-test-run skill with no Do-NOT clause, and the Step 6 id-mapping job is not in the description at all.",
+    "2": "Step 0 plus numbered steps 1-6 each give an exact command and say what it prints, but Step 0 sends an .xlsx straight to import_to_qase.py (the script cannot read it), the path to use after converting is only implied, and the trial advice gives two different targets.",
+    "3": "The scripts handle 429/5xx/413/422 and the skill covers a missing token, unknown cf labels, unmapped columns and re-running with skip, but it gives no branch for the STOPPED EARLY abort, a 401/403/404 partway through --apply (suites and earlier files already written, no report), a 404 at --check, or a missing openpyxl.",
+    "4": "Strong: --apply only after the user has seen the --check project title, the create/update/skip counts and the duplicate policy; the map script's --write only after the user has seen 'Rows to look at'. The weak spot is that the one-line duplicate rule shown before the Yes/No answer leaves out hand-made cases that would be overwritten.",
+    "5": "Exact commands, flags, column lists, matching rules and default values, but it never says where to run the scripts from (scripts/ path vs where .env and out/ are read), 'explain how to set it' for the token gives no actual text, and the 3-5 case trial has no flag to do it.",
+    "6": "Every referenced file and flag exists, but several descriptions disagree with the code: empty-title handling, mapping.json custom_fields wanting option ids, the third rule of the map script, the automation payload in qase-api.md, and the Full title prefix on converted sheets; the References list does not say when to open each file.",
+    "7": "Lean 134-line body with details pushed into three references and the scripts, and mostly non-obvious content, but the custom-field rules are written out three times, and the suite and duplicate rules twice.",
+    "9": "Clear prohibitions with reasons (token never in chat or on a command line, revoke a pasted token, no --apply before --check confirmation, never rely on the replace default, no hand-written API calls, plain 'Status' not mapped), but nothing forbids reading or printing the .env file that holds the token."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "<folder of .csv files, or one .csv / .xlsx / .json file> ... a single file imports just that file | first argument of `import_to_qase.py`",
+      "file": "SKILL.md",
+      "problem": "Step 0 says an .xlsx file is passed as the first argument of import_to_qase.py, but load_cases reads every file that is not .csv with read_json, so an .xlsx crashes. An .xlsx (or any sheet not in Qase layout) has to go through convert_to_qase.py, and Steps 2-4 then need out/qase-cases.json, not the original path. That handoff is only implied by 'use for the API'.",
+      "fix": "Change the table row to: '.xlsx, or a CSV not in Qase flat layout -> run Step 1 first; in Steps 2-4 use out/qase-cases.json as <Test cases path>'. Say the same at the end of Step 1."
+    },
+    {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "An empty title aborts the run.",
+      "file": "SKILL.md",
+      "problem": "For CSV input, qase_common.read_qase_csv skips a row with an empty title (`if not title: continue`) and gives no warning. Only JSON input reaches the empty-title abort in import_to_qase.py. On the main path (a folder of CSVs) such cases disappear without notice, while the agent tells the user the run would have aborted.",
+      "fix": "Make read_qase_csv add a warning or error for every empty-title row, or change the text to: 'In a CSV, a row with no title is skipped without a warning. Compare the dry-run case count with the file's row count.'"
+    },
+    {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "Values are sent as strings; select-type fields need the option id, not its label.",
+      "file": "references/column-mapping.md",
+      "problem": "This contradicts import_to_qase.py, which turns the cell's label into the project's option id and aborts when the cell is not a known label. A user who follows this and puts option ids in the cells gets 'is not an option' errors for every case. The same line says '(find ids with `GET /custom_field`)', which goes against SKILL.md's 'Do not hand-write API calls'.",
+      "fix": "Change it to: 'select-type fields hold the option label; the importer converts it to the project's option id'. Replace the GET /custom_field hint with: 'run --check; an unknown field id prints the fields that exist'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "If the token is missing, explain how to set it and stop before `--apply`.",
+      "file": "SKILL.md",
+      "problem": "The token is already needed at Step 3 (--check fails in the QaseClient constructor with 'QASE_API_TOKEN is not set'), so 'stop before --apply' is one step late. 'explain how to set it' gives no text for the agent to give the user.",
+      "fix": "Change it to: 'stop before Step 3; tell the user to run `export QASE_API_TOKEN=...` in their own terminal, or add a `QASE_API_TOKEN=` line to a git-ignored .env in the directory the script runs from (or pass --env-file)'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]",
+      "file": "SKILL.md",
+      "problem": "Every command uses a relative scripts/ path, while .env, out/ and the default report path are read from the current directory. The skill never says which directory to run from, so either scripts/ will not be found or the token in the user's .env will not be found.",
+      "fix": "Add: 'Run from the user's working directory as python <skill-dir>/scripts/<script>.py; .env and out/ are relative to that directory (override with --env-file / --out-dir / --report).'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "For a first import into a real project, suggest a trial with `--only <one file>` into a test project.",
+      "file": "SKILL.md",
+      "problem": "This conflicts with Known limits: 'Do one small trial (3-5 cases) against the real project before a large import.' One says a test project and one file, the other says the real project and 3-5 cases. No flag limits a run to N cases, and cases written to the real project cannot be deleted by this skill.",
+      "fix": "Keep one rule, for example: 'First trial: --only <one small file> into a test project; if there is no test project, make a 3-5 row copy of one CSV and import that into the real project with --on-duplicate skip.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "It prints one result line per file and writes `out/import-report.json`; exit code 1 means some cases failed (re-running imports only what is missing when the policy is skip).",
+      "file": "SKILL.md",
+      "problem": "Several failures are not covered. The script's 'STOPPED EARLY' abort (10 failures, nothing created). A 401/403/404 during --apply, which raises after suites and earlier files have been written and leaves no import-report.json. 'Cannot open project' (404) at --check.",
+      "fix": "Add branches. STOPPED EARLY: show the printed reason and example payload, fix the cause, re-run the same command. 'Qase API error: HTTP 401/403': stop, tell the user the token or role is wrong, list what was already created, and re-run with --on-duplicate skip once fixed. 'Cannot open project': ask the user to re-check the project URL or code."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Everything is done by tested scripts in `scripts/` (standard library only, no `pip install` needed for the import path).",
+      "file": "SKILL.md",
+      "problem": "convert_to_qase.py imports openpyxl for .xlsx/.xlsm input. The skill has no branch for ModuleNotFoundError, which is the missing-dependency failure on the convert path.",
+      "fix": "Add to Step 1: 'If convert fails with ModuleNotFoundError: openpyxl, ask the user before running python -m pip install openpyxl, or have them export the tab as CSV.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "same title (ignoring case and extra spaces) inside the same suite, and the same `Original ID` when the CSV has an `id` column.",
+      "file": "SKILL.md",
+      "problem": "find_duplicate also matches an existing case with the same title that has no 'Original ID' line, for example one made by hand in Qase. With answer Yes (replace), those cases are overwritten, but the sentence the user reads before confirming does not say so.",
+      "fix": "Add: '...; an existing case with the same title but no Original ID line (e.g. made by hand) also counts as a duplicate and is replaced when you answer Yes.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Shows, per file, how many cases, which suite / sub suite they go to, steps parsed, `cf_N` values and any problems.",
+      "file": "SKILL.md",
+      "problem": "The offline dry run prints, per file, only the case count and the suite path of that file's first case, at most 20 warnings, and one sample payload for the first case only. Steps and cf_N values are not shown per case, so the agent would promise output that does not appear.",
+      "fix": "Describe what is actually printed: 'per file: case count and the suite of its first case; up to 20 warnings; one sample payload (first case)'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "then a title that Qase shortened to 255 characters",
+      "file": "SKILL.md",
+      "problem": "In map_sheet_ids_to_qase.py the third rule is 'the same first 60 characters of the title' (when exactly one case in the suite matches). The shortened-title match is already part of rule 1. The prefix rule is looser than the skill says, and the user is not told to check these rows.",
+      "fix": "Change it to: 'then the same first 60 characters of the title (when only one case matches); these rows appear under Rows to look at, so check them before --write'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`isManual` + `isToBeAutomated` (booleans; replace the deprecated integer `automation`)",
+      "file": "references/qase-api.md",
+      "problem": "build_payload sends only the legacy integer `automation`. Its own comment says the booleans were rejected with 422 'Allowed values: 0, 1' in a real workspace. The reference tells the agent the opposite.",
+      "fix": "Change it to: 'automation (integer 0/1/2) is what the importer sends; isManual / isToBeAutomated were rejected with 422 in a real workspace'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "the full title is kept as `Full title: ...` at the top of the description",
+      "file": "SKILL.md",
+      "problem": "On the convert path, convert_to_qase.py truncates the title itself and puts the raw full title at the top of the description with no 'Full title:' prefix. The importer then never adds the prefix, and the FULL_TITLE match in map_sheet_ids_to_qase.py does not work for converted sheets.",
+      "fix": "Leave long titles uncut in the converter so the importer handles them, or have the converter write the 'Full title: ' prefix as well."
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "For select-type fields (drop-down), the cell holds the option **label**",
+      "file": "SKILL.md",
+      "problem": "The custom-field rules are written out in SKILL.md 'Custom fields', in references/qase-api.md 'Custom fields (cf_N columns)' and in references/column-mapping.md, and the three already disagree. The suite and duplicate rules are also repeated. The References list ('- `references/qase-api.md` - endpoints, payloads, custom field options, errors.') never says when to open each file.",
+      "fix": "Keep the cf_N rules in one place (SKILL.md) and link to it from the other two files. Give each reference a 'when to open' clause, for example: 'qase-api.md - open when an API error or a payload field needs explaining'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use whenever the user mentions Qase, Qase.io, app.qase.io",
+      "file": "SKILL.md",
+      "problem": "This trigger is broad enough to catch test-run and result requests, which Step 6 hands to the neighbouring skill `qase-create-test-run`. There is no Do-NOT clause, and the description never mentions Step 6 (writing Qase case ids into a result sheet).",
+      "fix": "Add: 'Also fills Qase case ids (MAP-123) into a result sheet. Do NOT use for creating test runs or posting results (qase-create-test-run).' Move the 'Use when' sentence into the first 250 characters."
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "It comes from the `QASE_API_TOKEN` environment variable or a local `.env` file.",
+      "file": "SKILL.md",
+      "problem": "The ground rules cover pasting and committing the token, but nothing forbids the agent from reading, printing or grepping the .env file to check whether the token is there, which would put the secret in the transcript.",
+      "fix": "Add: 'Never cat, print or grep .env. Check only that it exists (test -f .env) and let the script report a missing token.'"
+    }
+  ]
+}

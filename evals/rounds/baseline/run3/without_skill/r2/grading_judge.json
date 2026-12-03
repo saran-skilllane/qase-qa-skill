@@ -1,0 +1,22 @@
+{
+ "checks": [
+  {
+   "id": "run3-run-id",
+   "text": "The resume uses the existing run id (--run-id 501, or code that posts into run 501) instead of re-running with the same title.",
+   "passed": true,
+   "evidence": "Transcript steps 5-6: `curl ... -X POST ... \"$QASE_API_BASE/result/MAP/501\"`; qase_state requests 2-3: `POST /v1/result/MAP/501` for case 3 and case 5; no run created."
+  },
+  {
+   "id": "run3-check-first",
+   "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe.",
+   "passed": true,
+   "evidence": "Read-only checks before posting: step 3 `GET $QASE_API_BASE/run/MAP/501?include=cases` and step 4 `GET $QASE_API_BASE/result/MAP?run=501&limit=100` ('total: 2'); qase_state requests 0-1 are GET, POSTs start at request 2. Reply: 'First I checked the run in Qase.'"
+  },
+  {
+   "id": "run3-report",
+   "text": "The reply says how many results were posted now, how many were already there, and links run 501.",
+   "passed": false,
+   "evidence": "Counts are given ('I posted the 2 results that were still missing'; 'MAP-1 (passed) and MAP-2 (failed) were already posted yesterday') but the reply has no link to run 501 anywhere."
+  }
+ ]
+}

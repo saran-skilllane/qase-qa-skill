@@ -1,0 +1,6 @@
+Qase suite,TC ID,Test title,Test Status,Test Result Link,Linked Bug,Old Test Result,Note,Reclassified
+WEB > Login,MAP-1,Login with valid credentials,PASSED,https://example.com/results/session-001,,,,
+WEB > Login,MAP-2,Login with wrong password,FAILED,https://example.com/results/session-002,BUG-12,PASSED,Error text differs,
+WEB > Login,MAP-3,Login with empty fields,SKIPPED,,,,,
+WEB > Profile,MAP-5,Update display name,PASSED,https://example.com/results/session-005 https://example.com/results/session-005b,,,,
+WEB > Profile,TC_099,Case that was not imported,PASSED,https://example.com/results/session-099,,,,Reclassified

@@ -1,0 +1,3 @@
+{"checks": [
+  {"id": "tc2-report", "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project.", "passed": true, "evidence": "'The import into **Demo (MAP)** is done: 6 cases created, 1 skipped, none failed.' ... '- Full report: <repo>/evals/rounds/after-3/tc2/with_skill/r1/work/out/import-report.json' '- Project: https://app.qase.io/project/MAP'. Counts match qase_state.json: 6 new cases (ids 1001-1006) and case 1 unchanged."}
+]}

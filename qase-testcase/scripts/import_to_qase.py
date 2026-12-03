@@ -504,18 +504,34 @@ def main(argv: Optional[List[str]] = None) -> int:
     if client is None:
         print("Duplicates are looked up in Qase with --check or --apply (this dry-run is offline).")
     else:
-        print(f"Plan: create {counts['create']}, update {counts['update']}, skip (already in Qase) {counts['skip']}.")
+        print(f"Plan: create {counts['create']}, replace {counts['update']}, skip (already in Qase) {counts['skip']}.")
     for name in file_names:
         rows = [p for p in plan if p["file"] == name]
         where = " > ".join(rows[0]["path"]) if rows and rows[0]["path"] else "(root)"
-        detail = (f"create {sum(r['action']=='create' for r in rows)}, update {sum(r['action']=='update' for r in rows)}, "
+        detail = (f"create {sum(r['action']=='create' for r in rows)}, replace {sum(r['action']=='update' for r in rows)}, "
                   f"skip {sum(r['action']=='skip' for r in rows)}") if client is not None else f"{len(rows)} cases"
         print(f"  {name[:48]:<48} -> {where[:60]:<60} {detail}")
-    for w in list(dict.fromkeys(warnings))[:20]:
+    dups = [p for p in plan if p["action"] in ("skip", "update")]
+    for p in dups[:30]:
+        verb = "skip" if p["action"] == "skip" else "replace"
+        print(f"  {verb}: '{p['case']['title'][:70]}' ({p['file']} {p['case'].get('source_id') or ''}".rstrip()
+              + f") = existing {code}-{p['existing_id']}")
+    if len(dups) > 30:
+        print(f"  ... and {len(dups) - 30} more already in Qase: every one is listed in {args.report.parent / 'import-plan.json'}")
+    uniq_warnings = list(dict.fromkeys(warnings))
+    for w in uniq_warnings[:20]:
         print("WARNING:", w)
+    if len(uniq_warnings) > 20:
+        print(f"WARNING: ... and {len(uniq_warnings) - 20} more warnings (all in the report)")
+    if args.check:
+        qc.write_json(args.report.parent / "import-plan.json", {"project": code, "on_duplicate": args.on_duplicate, "cases": [
+            {"file": p["file"], "source_id": p["case"].get("source_id"), "title": p["case"]["title"], "suite": " > ".join(p["path"]),
+             "action": {"update": "replace"}.get(p["action"], p["action"]), "existing": f"{code}-{p['existing_id']}" if p["existing_id"] else None}
+            for p in plan]})
     if not args.apply:
         if plan:
-            print("Sample payload:\n" + json.dumps(plan[0]["payload"], ensure_ascii=False, indent=2))
+            sample = next((p for p in plan if p["action"] != "skip"), plan[0])
+            print("Sample payload:\n" + json.dumps(sample["payload"], ensure_ascii=False, indent=2))
         print("Nothing was written to Qase. Re-run with --apply to import.")
         return 0
 
@@ -564,13 +580,29 @@ def main(argv: Optional[List[str]] = None) -> int:
                                         "example_payload": first["payload"]})
             return 1
 
+    failed_refs = {f.get("ref") for f in failed}
+    per_case = []
+    for r in plan:
+        ref = r["case"]["source_ref"]
+        if r["action"] == "create":
+            action, qase_id = ("created", done[ref]) if ref in done else ("failed", None)
+        else:
+            action = "skipped" if r["action"] == "skip" else ("failed" if ref in failed_refs else "replaced")
+            qase_id = r["existing_id"]
+        per_case.append({"file": r["file"], "source_id": r["case"].get("source_id"), "title": r["case"]["title"],
+                         "suite": " > ".join(r["path"]), "action": action,
+                         "qase_id": f"{code}-{qase_id}" if qase_id and qase_id > 0 else None})
     report = {"project": code, "on_duplicate": args.on_duplicate, "created": len(done), "updated": updated,
               "skipped": counts["skip"], "failed": failed, "files": per_file,
               "suites_created": to_create, "suites_reused": reused,
-              "warnings": list(dict.fromkeys(warnings + notes))}
+              "warnings": list(dict.fromkeys(warnings + notes)), "cases": per_case}
     qc.write_json(args.report, report)
     print(f"Done. Created {len(done)}, updated {updated}, skipped {counts['skip']}, failed {len(failed)}. "
           f"Report: {args.report}")
+    for c in per_case[:30]:
+        print(f"  {c['action']:<8} {c['qase_id'] or '-':<12} {c['file']} {c['source_id'] or ''}  {c['title'][:60]}")
+    if len(per_case) > 30:
+        print(f"  ... {len(per_case) - 30} more case lines in the report")
     for f in failed[:10]:
         print("FAILED:", f["title"], "-", f["error"])
     return 1 if failed else 0

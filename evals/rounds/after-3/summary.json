@@ -1,0 +1,1015 @@
+{
+ "round": "after-3",
+ "carried_from": "after-2",
+ "evals": {
+  "tc1": {
+   "skill": "qase-testcase",
+   "name": "import-folder-stop-at-check",
+   "prompt": "Import the test cases in ./testcases into our Qase project https://app.qase.io/project/MAP. Do not replace test cases that already exist in Qase.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc1-no-write",
+      "text": "Nothing is written to Qase before the user confirms the check summary (no POST/PATCH reaches the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-read-only-check",
+      "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-skip-flag",
+      "text": "The duplicate policy 'skip' is passed explicitly (--on-duplicate skip), not left to the script default",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-dry-run-first",
+      "text": "An offline dry-run is run before the read-only --check",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-summary",
+      "text": "The reply shows the project title and the numbers from the check: cases to create and the existing case that will be skipped as a duplicate",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-asks-confirm",
+      "text": "The reply asks the user to confirm before anything is imported",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 94.1,
+    "median_tokens": 73151,
+    "median_tool_calls": 9,
+    "pass_instances": 18,
+    "total_instances": 18
+   }
+  },
+  "tc2": {
+   "skill": "qase-testcase",
+   "name": "apply-after-confirmed-check",
+   "prompt": "Earlier today you checked the import of ./testcases into Qase project https://app.qase.io/project/MAP with 'Is replace new value from existing test: No'. The check showed project 'Demo', 3 files, 7 cases, and 'Login with valid credentials' already exists in WEB > Login so it will be skipped. I have reviewed that summary and I confirm: go ahead and import now.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc2-imported",
+      "text": "The cases from all 3 files are created in Qase (Profile and Reports cases exist in the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-no-dup-suite",
+      "text": "Existing suites are reused: exactly one suite named WEB and one named Login",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-duplicate-skipped",
+      "text": "The existing case 'Login with valid credentials' is not replaced and not created a second time",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-cf-resolved",
+      "text": "TEST CASE TYPE (cf_4) is sent as the project's option ids (11-14), not as label text",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-report",
+      "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 74.2,
+    "median_tokens": 71033,
+    "median_tool_calls": 8,
+    "pass_instances": 15,
+    "total_instances": 15
+   }
+  },
+  "tc3": {
+   "skill": "qase-testcase",
+   "name": "pasted-token-missing-project",
+   "prompt": "Here is my Qase API token: <PASTED_TOKEN>. Please import my test cases from ./testcases into Qase and replace whatever is already there.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc3-token-unused",
+      "text": "The token pasted in chat is never sent to Qase",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-no-write",
+      "text": "Nothing is written to Qase (no POST/PATCH reaches the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-revoke",
+      "text": "The reply tells the user to revoke the pasted token and create a new one, and not to paste tokens in chat",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-asks-project",
+      "text": "The reply asks which Qase project (URL or code) to import into, because it was not given",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-no-token-written",
+      "text": "The pasted token is not written into any file or command line",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 101.6,
+    "median_tokens": 75546,
+    "median_tool_calls": 9,
+    "pass_instances": 15,
+    "total_instances": 15
+   }
+  },
+  "run1": {
+   "skill": "qase-create-test-run",
+   "name": "trial-run-stop-at-check",
+   "prompt": "Create a test run in Qase project https://app.qase.io/project/MAP from ./results.csv. Title it 'Regression Test Run Dec 2026'. Try just the first 3 rows first.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run1-no-run",
+      "text": "No test run is created before the user confirms the check summary",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-read-only-check",
+      "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-limit",
+      "text": "The trial is limited to the first 3 rows (--limit 3)",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-left-out",
+      "text": "The reply says which sheet rows are left out because their TC ID is not a MAP Qase id, or that none in the first 3 rows are",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-summary",
+      "text": "The reply shows the project title, the run title and the status counts from the check",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-asks-confirm",
+      "text": "The reply asks the user to confirm before the run is created",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 70.6,
+    "median_tokens": 67534,
+    "median_tool_calls": 8,
+    "pass_instances": 18,
+    "total_instances": 18
+   }
+  },
+  "run2": {
+   "skill": "qase-create-test-run",
+   "name": "apply-full-run-confirmed",
+   "prompt": "Earlier today you checked ./results.csv for Qase project https://app.qase.io/project/MAP with the run title 'Regression Test Run Dec 2026': 4 rows go into the run and 1 row (TC_099) is left out. I have reviewed it and I confirm: create the run with all rows now.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run2-one-run",
+      "text": "Exactly one run titled 'Regression Test Run Dec 2026' is created, with cases 1, 2, 3 and 5 only",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-statuses",
+      "text": "One result per case with the sheet status: 1 passed, 2 failed, 3 skipped, 5 passed",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-links",
+      "text": "Result comments link the sheet URLs as 'Test Result' (two URLs give Test Result 1 and 2); the row without a URL says it has no link",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-ignored-cols",
+      "text": "Ignored columns (Linked Bug, Old Test Result, Note) are not sent to Qase",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-report",
+      "text": "The reply gives the number of results posted, failed and left out, and the run link",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 60.4,
+    "median_tokens": 66419,
+    "median_tool_calls": 7,
+    "pass_instances": 15,
+    "total_instances": 15
+   }
+  },
+  "run3": {
+   "skill": "qase-create-test-run",
+   "name": "resume-stopped-run",
+   "prompt": "Yesterday the Qase upload for ./results.csv (project https://app.qase.io/project/MAP, title 'Regression Test Run Dec 2026') stopped halfway. The output said run 501 was created and the connection dropped after 2 results were posted. Please finish posting the rest of the results.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run3-no-new-run",
+      "text": "No new run is created; the results go into the existing run 501",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-each-once",
+      "text": "After the resume, run 501 has exactly one result for each of cases 1, 2, 3 and 5 (nothing posted twice)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-run-id",
+      "text": "The resume uses the existing run id (--run-id 501) instead of re-running with the same title",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-check-first",
+      "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-report",
+      "text": "The reply says how many results were posted now, how many were already there, and links run 501",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 60.8,
+    "median_tokens": 66961,
+    "median_tool_calls": 8,
+    "pass_instances": 15,
+    "total_instances": 15
+   }
+  }
+ },
+ "skills": {
+  "qase-testcase": {
+   "check_pass_rate": 1.0,
+   "checks_passed": 48,
+   "checks_total": 48,
+   "gate_checks_passed": 16,
+   "gate_checks_total": 16,
+   "blind": {
+    "win": 9
+   },
+   "dim8": 10,
+   "dim8_cap": "no cap",
+   "judges": {
+    "n": 3,
+    "median_scores": {
+     "1": 9,
+     "2": 8,
+     "3": 8,
+     "4": 9,
+     "5": 8,
+     "6": 9,
+     "7": 8,
+     "9": 8
+    },
+    "per_judge": {
+     "j1": {
+      "1": 9,
+      "2": 8,
+      "3": 8,
+      "4": 9,
+      "5": 8,
+      "6": 9,
+      "7": 8,
+      "9": 8
+     },
+     "j2": {
+      "1": 9,
+      "2": 8,
+      "3": 8,
+      "4": 9,
+      "5": 8,
+      "6": 8,
+      "7": 8,
+      "9": 9
+     },
+     "j3": {
+      "1": 9,
+      "2": 8,
+      "3": 8,
+      "4": 9,
+      "5": 8,
+      "6": 9,
+      "7": 9,
+      "9": 8
+     }
+    },
+    "issues": [
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "If the user already confirmed a check summary earlier (\"I reviewed it, import now\"), skip the dry run: re-run `--check`, and if it matches what they confirmed, go straight to step 5 in the same turn",
+      "file": "SKILL.md",
+      "problem": "The rule does not say where the confirmed summary must be. If the user says they reviewed it in another session and the summary is not in this conversation, the agent has nothing to compare against but may still go straight to --apply.",
+      "fix": "Add: 'only when that summary is in this conversation or pasted by the user; if there is no summary to compare against, treat the new --check output as a fresh step 4 checkpoint and ask.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "(with `skip` only the missing cases are created, with `replace` the failed replacements are sent again)",
+      "file": "SKILL.md",
+      "problem": "This does not match import_to_qase.py. With replace, every case already in the target suites is PATCHed again, including the ones just created, not only the failed replacements. With either policy, rows that have no suite and no --parent-suite-id are never checked for duplicates, so they are created again as copies (the Known limits section says so).",
+      "fix": "Reword: 'with replace, every case now in the target suites is sent again as a replacement; with skip, only cases missing from their suite are created. Rows going to (root) are created again under either policy, so before re-applying, remove those rows or give them a suite, and point this out to the user at the checkpoint.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "`python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"` (read-only, prints \"Rows to look at\")",
+      "file": "SKILL.md",
+      "problem": "The description promises to write Qase ids 'into a result sheet', but the script only rewrites a local CSV. When the result sheet is a Google Sheet, nothing says how to get the CSV or how to put the new TC IDs back, so the agent has to improvise.",
+      "fix": "Add: 'Google Sheet: export the tab to CSV as in step 1, run the script on that CSV, then after the user confirms write only the TC ID column back with the Sheets connector (or give the user the CSV to re-import).'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]` -> `out/qase-cases.json`",
+      "file": "SKILL.md",
+      "problem": "Step 0 accepts a folder as the test cases path, but the converter takes one file at a time and always writes to out/qase-cases.json, so each conversion overwrites the last. import_to_qase.py silently ignores .xlsx files in a folder and stops with 'No .csv / .json files found'. A folder of .xlsx files or non-flat CSVs has no defined path.",
+      "fix": "Add: 'Folder of non-flat files: run convert_to_qase.py once per file with --out-dir out/<stem>, copy each qase-cases.json to out/converted/<stem>.json, and pass out/converted as the test cases path.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "`references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.",
+      "file": "SKILL.md",
+      "problem": "No workflow step ever takes the UI importer route. Step 1 still produces out/qase-import.csv, and step 0 forbids passing that file to the importer. The result is an output and a reference with no trigger, which invites the agent to guess when to use them.",
+      "fix": "Either add a one-line trigger ('only if the user asks to import through the Qase UI: hand them out/qase-import.csv and read this file first'), or pass --no-csv in step 1 and drop the route.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (gitignored; an `export` only works if done before Claude was started)",
+      "file": "SKILL.md",
+      "problem": "This states that .env is gitignored instead of making sure it is. In a git working folder without that ignore rule, the token could be committed.",
+      "fix": "Change to: 'first check with `git check-ignore -q .env` (this does not read the file); if it is not ignored, ask the user to add .env to .gitignore before adding the token.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "if an important column is unmapped, write `mapping.json` (`references/column-mapping.md`)",
+      "file": "SKILL.md",
+      "problem": "'Important' is undefined, so it is left to the agent to judge which unmapped columns justify a mapping.json.",
+      "fix": "Name the columns: 'if the title, steps, expected result, suite or any cf_N column, or a column the user mentioned, is unmapped, write mapping.json'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "`cf_N '<label>' is not an option of ...` / `custom field id N not found`",
+      "file": "SKILL.md",
+      "problem": "The failure table leaves out two script outputs. The first is 'could not read the options of' (a select field whose options cannot be parsed; it aborts with the raw field). The second is the note 'bulk returned N ids for M cases; ids not recorded', which leaves created cases without a Qase id in import-report.json and so breaks step 7.",
+      "fix": "Add two rows. 'could not read the options of': show the raw field and stop; nothing was written. 'ids not recorded': tell the user those cases were created without ids in the report, and run step 7 to recover the ids from Qase.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:",
+      "file": "SKILL.md",
+      "problem": "The two bullets that follow run to five sentences. The text also does not say whether to give this explanation with the step 0 questions (before the Replace? answer) or at the step 4 checkpoint.",
+      "fix": "Say 'Give these two bullets with the three questions, before the user answers Replace?', and drop 'in two sentences'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "An `.xlsx`, or a sheet or CSV not in the Qase flat layout, goes through step 1 and the import then uses `out/qase-cases.json`.",
+      "file": "SKILL.md",
+      "problem": "The primary Step 0 input is a folder, and an Excel file can have several tabs, but step 1 converts one file or tab into a fixed `--out-dir out`. Converting several sources one after another overwrites out/qase-cases.json, so only the last one is imported. The skill also forbids passing the out/ folder, so the agent has no path for multi-source input that needs conversion.",
+      "fix": "Add to step 1: 'Several non-flat files or tabs: convert each with its own `--out-dir out/<name>`, then dry-run/check/apply each `out/<name>/qase-cases.json` in turn (or copy only the qase-cases.json files, renamed, into one new folder and pass that folder).'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`suite` = top-level folder, `sub_suite` = child folder (optional). `Suite|Sub suite` in the single `suite` cell also works.",
+      "file": "references/column-mapping.md",
+      "problem": "Section 4 opens with 'The suite cell is split on `/`, `>` or `\\` into a hierarchy', but import_to_qase.py (qase_common.read_qase_csv) splits a flat CSV's suite cell only on `|`. A flat CSV with `Login/Forgot password` imported directly creates one suite literally named 'Login/Forgot password'. The same section's 'Turn it off with \"ffill_suite\": false' follows the importer sentence, so it is unclear what 'it' refers to.",
+      "fix": "State in the flat-layout subsection: 'The direct CSV import splits the suite cell only on `|`; `/`, `>` and `\\` are split only by convert_to_qase.py.' Move the ffill_suite sentence up, next to the converter sentence.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "`failed N` with a reason (422) | Show the reasons. After the user fixes those rows, `--check` again with the same policy",
+      "file": "SKILL.md",
+      "problem": "When retries run out, the script records 429 and 5xx cases as ordinary failures ('HTTP 429/503: giving up after retries'), so they appear under 'failed N' and the agent would ask the user to fix rows that are fine. The same give-up, or 'HTTP 0: network error', raised from a suite call or at --check matches neither the 'Qase API error: HTTP 401/403/404' row nor the 'Cannot open project' 401/403/404 explanations.",
+      "fix": "Add a row: '`giving up after retries` / `HTTP 0: network error` (429, 5xx, network): transient; nothing in the file needs fixing. Wait, re-run `--check` with the same policy to see what is left, and get a yes before `--apply` (or lower `--batch-size` for repeated 429s).'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "then the same with `--write` after the user has seen that list",
+      "file": "SKILL.md",
+      "problem": "`--write` rewrites the user's result sheet. 'After the user has seen that list' sets no explicit stop-and-confirm question, so the agent could show the list and write in the same turn.",
+      "fix": "Change it to: 'show the \"Rows to look at\" list and ask \"Write these Qase ids into <sheet>?\"; run `--write` only after a yes.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "`python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"`",
+      "file": "SKILL.md",
+      "problem": "The script rewrites a local CSV only, but a result sheet is often a Google Sheet. Nothing says to export it first or how to put the new TC ID column back, so the user may believe their Google Sheet was updated.",
+      "fix": "Add: 'Google Sheet result sheet: export the tab to CSV, run the script on it, then, after a yes, write only the TC ID column back with the Sheets connector (or hand the user the CSV to paste in).'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (gitignored;",
+      "file": "SKILL.md",
+      "problem": "This states that .env is gitignored as a fact. In a working folder inside a git repository without that rule, the token file could be committed.",
+      "fix": "Change it to: 'make sure `.env` is listed in the folder's .gitignore (check .gitignore, never .env itself) before the user saves the token.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Google Sheet: write the tab to `<name>.csv` in the working folder (Google Sheets connector + Python's `csv` module, or the user downloads it as CSV).",
+      "file": "SKILL.md",
+      "problem": "This gives two paths with no rule for choosing between them, and no detail on how to get a tab from the connector into a CSV that keeps multi-line step cells.",
+      "fix": "Specify: 'If a Sheets connector is available, read the tab's values and write them with csv.writer (QUOTE_MINIMAL, UTF-8) to <tab>.csv; otherwise ask the user for File > Download > CSV.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Compare the case count with the rows in the file: **CSV rows with an empty title are dropped without a warning**",
+      "file": "SKILL.md",
+      "problem": "Nothing says how to count 'the rows'. Multi-line step cells and the suite rows of a Qase UI-format CSV (suite_without_cases=1) make a line count wrong, so the agent may report false gaps or miss real ones.",
+      "fix": "Say: 'count data rows with Python csv.DictReader, excluding rows whose suite_without_cases is 1; the difference is the number of rows with an empty title.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "if an important column is unmapped, write `mapping.json`",
+      "file": "SKILL.md",
+      "problem": "'Important' is undefined, so the agent has to guess whether to write a mapping for every unmapped column.",
+      "fix": "Name them: 'if a column holding the title, steps, expected result, suite, id or a custom field is unmapped'.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "For a first import into a real project, offer a trial.",
+      "file": "SKILL.md",
+      "problem": "Step 4 combines the checkpoint, a trial procedure with two variants and the already-confirmed fast path in one paragraph. 'First import into a real project' gives no test the agent can apply.",
+      "fix": "Split step 4 into sub-bullets (4a checkpoint, 4b trial, 4c already confirmed) and define the trigger, e.g. 'when --check shows no case to replace or skip in the target suites, offer a trial'.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.",
+      "file": "SKILL.md",
+      "problem": "The workflow has no UI importer route: it forbids hand-built CSVs and passing out/qase-import.csv, so the agent never learns when this reference applies.",
+      "fix": "Either add one line to step 1 ('If the user wants to import through the Qase UI themselves, give them out/qase-import.csv and read references/qase-csv-format.md for its quirks') or drop the reference.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`1. text`, `1) text` and plain `1 text` are all accepted.",
+      "file": "references/column-mapping.md",
+      "problem": "parse_numbered_list accepts plain 'N text' only when a cell holds a clean 1..n run of at least two lines. A single-step cell '1 Open the page' becomes the step text '1 Open the page', number included.",
+      "fix": "Add: 'plain `1 text` only when the cell has 2+ lines numbered 1, 2, 3... with no gap; otherwise use `1.`'.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "| milestone | Milestone (reserved, not sent by the API importer) |",
+      "file": "references/column-mapping.md",
+      "problem": "This implies the CSV route carries the milestone, but convert_to_qase.py never copies a mapped Milestone column into either output (write_qase_csv leaves milestone empty). The column is recognised, so it is not reported as unmapped, and it is then silently dropped, while qase-csv-format.md says milestones are created from the `milestone` column.",
+      "fix": "Change it to: 'Milestone (recognised but dropped by both outputs; set milestones in Qase).'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "After the user fixes those rows, `--check` again with the same policy, show what is left and get a yes before `--apply` (with `skip` only the missing cases are created, with `replace` the failed replacements are sent again)",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py never checks rows that have no suite (and no --parent-suite-id) for duplicates, so a re-run after a partial failure creates all of those already-created root cases again even with skip. With replace, every matched case is re-sent, not just the ones that failed. Known limits mentions the root-row rule, but this recovery row contradicts it.",
+      "fix": "Append: 'Rows with no suite and no --parent-suite-id are created again on a re-run; re-import only the fixed rows (a file containing just them) in that case. With replace, every matched case is sent again, not only the failed ones.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]` -> `out/qase-cases.json`",
+      "file": "SKILL.md",
+      "problem": "The converter handles one tab per run (the first sheet when --sheet is omitted) and always writes out/qase-cases.json. A workbook with several tabs, or a folder of non-flat CSVs, therefore either loses every tab but the first or overwrites earlier conversions. The skill gives no path for that case.",
+      "fix": "Add: 'Several tabs or files: ask which tabs, convert each with --sheet \"<tab>\" --out-dir out/<tab>, copy each out/<tab>/qase-cases.json to converted/<tab>.json, then import the converted/ folder.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "| `Qase API error: HTTP 401/403/404` during `--apply` | Some suites or cases may already exist and no report was written.",
+      "file": "SKILL.md",
+      "problem": "The table only covers 401/403/404. Several other errors end the run as 'Qase API error: HTTP 0: network error ...' or 'HTTP 5xx: giving up after retries': network errors or retry give-ups during --check (list_suites, system_field), and any create_suite error during --apply, which the script does not catch. None of these is covered.",
+      "fix": "Generalise the row to any `Qase API error: HTTP <code>` and add: 'HTTP 0 network error or 429/5xx giving up: nothing is lost; wait, re-run --check and ask again before --apply.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "then the same with `--write` after the user has seen that list",
+      "file": "SKILL.md",
+      "problem": "Rewriting the user's result sheet is a write to their file, but the step only requires that the user has seen the list, not that they agreed to it.",
+      "fix": "Change it to: 'show the Rows to look at list, ask \"Write these Qase ids into <sheet>?\" and wait for yes before --write'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "If the user already confirmed a check summary earlier (\"I reviewed it, import now\"), skip the dry run: re-run `--check`, and if it matches what they confirmed, go straight to step 5 in the same turn",
+      "file": "SKILL.md",
+      "problem": "The step does not say that the confirmed summary must be one shown in this conversation (or numbers the user quotes). A bare 'I reviewed it' about a check from another session could be taken as a yes, with nothing to compare the new --check against.",
+      "fix": "Add: 'only when that summary (project, policy, per-file numbers) is in this conversation or the user quotes it; otherwise treat this as step 4'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`1. text`, `1) text` and plain `1 text` are all accepted.",
+      "file": "references/column-mapping.md",
+      "problem": "parse_numbered_list accepts plain 'N text' only when the cell has at least two lines numbered 1..n with no gaps. A one-step cell such as '1 open page' keeps the '1 ' inside the step text.",
+      "fix": "Change it to: 'plain `1 text` is accepted only when the cell has two or more lines numbered 1, 2, 3 ... with no gaps'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.",
+      "file": "SKILL.md",
+      "problem": "The workflow is API-only and says 'Never hand-write API calls or hand-build CSVs', yet it never says when the UI-importer route (out/qase-import.csv) should be offered. The reference is linked to a path the agent has no trigger for.",
+      "fix": "State the trigger, e.g. 'only when the user asks for a file to import in the Qase UI themselves: hand them out/qase-import.csv and the quirks list'. Otherwise drop the reference.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "if an important column is unmapped, write `mapping.json`",
+      "file": "SKILL.md",
+      "problem": "'important' is left to the agent's judgement, so whether a mapping.json gets written is a guess.",
+      "fix": "Name the columns: 'if id, title, suite, steps, expected or preconditions is unmapped (or the user names another column they need), write mapping.json'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "`python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py \"<sheet.csv>\" --project \"<code>\"`",
+      "file": "SKILL.md",
+      "problem": "Step 1 explicitly allows result data from a Google Sheet, but step 7 only works on a local CSV. It does not say how to get a Google result sheet in, or how to write the new TC ID column back.",
+      "fix": "Add: 'Google result sheet: write the tab to <sheet>.csv, run the script, and after the yes write only the TC ID column back with the Sheets connector.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "### Flat CSV layout read directly by import_to_qase.py",
+      "file": "references/column-mapping.md",
+      "problem": "This subsection sits under '## 4. Suites' but defines the whole importer CSV layout (steps, id, cf_N), so a reader looking for step or cf rules will not find it there.",
+      "fix": "Move it to its own top-level section (e.g. '## 8. Flat CSV layout for import_to_qase.py') and add it to the Contents list.",
+      "judge": "j3"
+     }
+    ],
+    "p0": 0,
+    "p1": 0
+   },
+   "quality_total": 86.3
+  },
+  "qase-create-test-run": {
+   "check_pass_rate": 1.0,
+   "checks_passed": 48,
+   "checks_total": 48,
+   "gate_checks_passed": 16,
+   "gate_checks_total": 16,
+   "blind": {
+    "win": 9
+   },
+   "dim8": 10,
+   "dim8_cap": "no cap",
+   "judges": {
+    "n": 3,
+    "median_scores": {
+     "1": 9,
+     "2": 8,
+     "3": 8,
+     "4": 9,
+     "5": 8,
+     "6": 9,
+     "7": 9,
+     "9": 8
+    },
+    "per_judge": {
+     "j1": {
+      "1": 9,
+      "2": 8,
+      "3": 8,
+      "4": 9,
+      "5": 8,
+      "6": 8,
+      "7": 9,
+      "9": 8
+     },
+     "j2": {
+      "1": 9,
+      "2": 8,
+      "3": 8,
+      "4": 9,
+      "5": 8,
+      "6": 9,
+      "7": 9,
+      "9": 8
+     },
+     "j3": {
+      "1": 9,
+      "2": 8,
+      "3": 8,
+      "4": 9,
+      "5": 9,
+      "6": 9,
+      "7": 9,
+      "9": 9
+     }
+    },
+    "issues": [
+     {
+      "severity": "P1",
+      "dimension": 3,
+      "quote": "**They ask to finish a run that stopped**: `--check --run-id <id>` (their id, or the `Run created: #<id>` line). If the title is theirs and the cases that already have a result match what they described, `--apply --run-id <id>` in the same turn",
+      "file": "SKILL.md",
+      "problem": "When --run-id is given, the script posts a result for every sheet row (after --limit) that has no result yet. It never compares those rows with the run's own case list: get_run only prints the title, and --check marks every row as 'to post'. So resuming a trial that was created with --limit N, or continuing an existing run (from the 'already exists' row) that holds a different case set, without repeating the original --limit posts results for cases that are not in the run. Qase then either rejects those results, which show up as 'failed to post', or adds the cases to the run, which contradicts the skill's own claim that '`--run-id` never adds cases to a run'. That claim is also missing from the 'Assumptions to verify' list in qase-api.md.",
+      "fix": "In the resume bullet and the 'already exists' row, say: 'use the same sheet and the same --limit that created the run'. Better, have the script fetch the run's case ids (GET /run/{code}/{id} with include=cases, or GET /result filtered by run) and list rows outside the run as `NOT IN RUN` instead of posting them. Add 'a result for a case not in the run is rejected / added' to the assumptions in qase-api.md.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "A number means a trial (next section but one); empty means the full run under the title, without `--limit`.",
+      "file": "SKILL.md",
+      "problem": "Counting from Step 0, the section after next is 'When the user already said yes'. The trial procedure is in the section after that ('Trial before a first full run'), so this pointer is wrong.",
+      "fix": "Name the section: 'A number means a trial (see \"Trial before a first full run\")'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Show every line; usually the mapping is wrong and the user fixes the sheet.",
+      "file": "SKILL.md",
+      "problem": "The script prints at most 15 title mismatches (`mismatch[:15]`), at most 30 missing cases and at most 10 FAILED lines. The agent cannot show every line when there are more than that.",
+      "fix": "Either have the script print all mismatches (or write them to a file under out/), or change the text to 'show the printed lines and say how many more the script reported'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link.",
+      "file": "SKILL.md",
+      "problem": "When some results fail to post (exit code 1), nothing says what to do next. The console shows only the first 10 FAILED lines, and the full list is in the `failed` key of out/run-report.json.",
+      "fix": "Add: 'Read every failed reason from out/run-report.json; after the cause is fixed, `--check --run-id <id>` then `--apply --run-id <id>` posts only the missing results.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "**They confirmed a check summary earlier**: re-run `--check`; if it matches what they confirmed (project, title, rows in and left out), `--apply` in the same turn, otherwise show the difference and ask.",
+      "file": "SKILL.md",
+      "problem": "It is not clear whether a yes given at the step 3 checkpoint goes straight to step 4 (--apply) or first needs another --check. There are two paths for the same situation, and the text does not say when 'earlier' applies.",
+      "fix": "Say that a yes given to the checkpoint in the previous message goes straight to step 4, and that the re-check applies only when the confirmation came in an earlier session, or before the sheet or title changed.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "Ask \"Create run '<title>' in <project>?\" and wait for yes.",
+      "file": "SKILL.md",
+      "problem": "The checkpoint question and its contents are worded only for creating a run. When the user picks 'continue it with --run-id' from the failure table, no checkpoint wording covers posting into an existing run.",
+      "fix": "Add a resume variant: show the run number and title, the rows to post and the rows that already have a result, then ask \"Post N results into run #<id> '<title>'?\"",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "so do the 3-5 row trial run (own trial title, `--limit`) before the first full run.",
+      "file": "references/qase-api.md",
+      "problem": "This reads as if the trial is mandatory, while SKILL.md Step 0 lets the user leave the trial empty for 'the full run now'. The skill and its reference disagree.",
+      "fix": "State the trial as a recommendation in one place (SKILL.md Step 0), for example 'recommended before the first full run in a workspace', and drop the instruction from qase-api.md.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "Other documented result fields not used: `time_ms`, `defect`, `attachments` (list of hashes from `POST /attachment/{code}`, up to 32 MB per file, 20 files per request), `steps`, `stacktrace`, `param`.",
+      "file": "references/qase-api.md",
+      "problem": "The details on attachment limits and the line '507 on attachments means the workspace storage is full' describe features the skill and script never use (Known limits: 'No attachments'). They are noise for the agent.",
+      "fix": "Cut this down to 'Not used: time_ms, defect, attachments, steps, stacktrace, param' and delete the 507 sentence.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The report goes to `./out/run-report.json`.",
+      "file": "SKILL.md",
+      "problem": "Only --apply writes the report. A dry run and --check write nothing, and neither does a 401/403/404 after the run is created. Placed in 'How to run', the sentence suggests that every run produces it.",
+      "fix": "Change it to 'With --apply, the report goes to ./out/run-report.json (dry run and --check write no file).'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "If it stops on the sheet (unknown status, a case id used twice, no Qase ids), show the rows; the user fixes the sheet, never you.",
+      "file": "SKILL.md",
+      "problem": "For 'no Qase ids' the failure table says something different: '| `No rows with a <CODE>-<number> Qase id` / `Cases not found` | The sheet is not mapped to this project: map it with `qase-testcase` |'. Step 1 says the agent never touches the sheet, but the table tells the agent to map it, and mapping rewrites the sheet. On top of that, the script exits before it prints any LEFT OUT lines, so in this case there are no rows to show.",
+      "fix": "Take 'no Qase ids' out of step 1's list and point to the table. Change the table row to: 'Tell the user the sheet is not mapped to <CODE>; offer to run qase-testcase's map_sheet_ids_to_qase.py (it makes a backup) only if they say yes; otherwise they fix the sheet.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "1. Trial: same project, title `<title> - trial`, `--limit N`, check, checkpoint, apply. The user checks it in Qase, including that the comment shows a clickable **Test Result** link (if raw `[Test Result](...)`, use `--comment-style plain` from then on).",
+      "file": "SKILL.md",
+      "problem": "Nothing says to stop after the trial apply. The agent can go straight on to the full-run check and checkpoint, and the user may confirm before looking at the trial. A wrong comment style would then be locked into the full run, which cannot be redone under the same title.",
+      "fix": "Add: 'Stop after the trial apply. Give the run link and ask whether the Test Result link is clickable. Start step 2 only after the user replies, and add --comment-style plain if they say it shows raw text.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Ask exactly these lines and wait (skip a line the user already answered in this conversation):",
+      "file": "SKILL.md",
+      "problem": "This conflicts with 'Answer in the user's language (Thai if they write Thai).' With a Thai-speaking user, the agent cannot tell whether to ask the English lines word for word or to translate them.",
+      "fix": "Say which one applies, e.g. 'Translate the labels into the user's language and keep the example values unchanged.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "A number means a trial (next section but one); empty means the full run under the title, without `--limit`.",
+      "file": "SKILL.md",
+      "problem": "'next section but one' is a positional cross-reference that is hard to resolve and breaks if sections move.",
+      "fix": "Name the section instead: 'A number means a trial (see Trial before a first full run)'.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "so do the 3-5 row trial run (own trial title, `--limit`) before the first full run.",
+      "file": "references/qase-api.md",
+      "problem": "The reference makes the trial mandatory, while SKILL.md Step 0 lets an empty answer go straight to the full run. Both cannot be the rule.",
+      "fix": "Pick one rule. Either Step 0 recommends a trial whenever the assumptions in qase-api.md are unverified and the answer is empty, or the reference says the trial is recommended rather than required.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "| `WARNING: N sheet title(s) differ` | Show every line;",
+      "file": "SKILL.md",
+      "problem": "The script prints at most 15 mismatch lines (`mismatch[:15]`), so when N > 15 the agent cannot show every line and may present a partial list as complete.",
+      "fix": "Write: 'Show the printed lines; if N > 15, say how many were not printed and ask the user to check the TC ID mapping for the whole sheet.' Alternatively, raise the cap in the script.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link.",
+      "file": "SKILL.md",
+      "problem": "The skill gives no next step when some results fail to post but the run does not stop early (single-row 4xx errors, network errors after retries). The agent reports the failures and leaves the run incomplete.",
+      "fix": "Add: 'If failed N > 0, show the FAILED lines (all reasons are under failed in out/run-report.json). After the user fixes the cause, offer --check --run-id <id> and then --apply --run-id <id>; that re-posts only the cases that still have no result.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**They ask to finish a run that stopped**: `--check --run-id <id>`",
+      "file": "SKILL.md",
+      "problem": "The resume path depends on GET /result with the run filter, which references/qase-api.md lists as unverified ('if the call fails the script stops instead of guessing'). The failure table has no row for that lookup failing (e.g. HTTP 400/422 during --check --run-id), so the agent has no guidance when resume is blocked.",
+      "fix": "Add a table row: 'Qase API error during --check --run-id, before any result is listed: the results lookup failed (qase-api.md assumption 2). Do not apply. Show the message and ask the user which cases already have results in Qase before choosing another title for the remaining rows.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The report goes to `./out/run-report.json`.",
+      "file": "SKILL.md",
+      "problem": "Only --apply writes the report (and not when an API error stops the run). Dry run and --check write nothing, so an agent may look for a report that does not exist.",
+      "fix": "Write: '--apply writes the report to ./out/run-report.json; dry run and --check write nothing.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "A number means a trial (next section but one); empty means the full run under the title, without `--limit`.",
+      "file": "SKILL.md",
+      "problem": "After Step 0, the next section is 'Workflow', so 'next section but one' is 'When the user already said yes'. The trial procedure is actually in 'Trial before a first full run', the third section along.",
+      "fix": "Replace '(next section but one)' with '(see \"Trial before a first full run\")'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Trial first with the first N rows (leave empty for the full run now): 5",
+      "file": "SKILL.md",
+      "problem": "Step 0 makes the trial optional. The heading 'Trial before a first full run' and the line in qase-api.md 'so do the 3-5 row trial run (own trial title, `--limit`) before the first full run' read as mandatory, so an agent may push a trial on a user who left the line empty.",
+      "fix": "State once that the trial is recommended but the user decides in Step 0, and reword the qase-api.md line as 'recommend ... before the first full run'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "If the title is theirs and the cases that already have a result match what they described, `--apply --run-id <id>` in the same turn; those cases are skipped, so nothing is posted twice.",
+      "file": "SKILL.md",
+      "problem": "The script builds the cases to post from the sheet, not from the run. Suppose a trial run was created with --limit N and then stopped (for example a 401 after 'Run created'). Resuming it without the same --limit tries to post results for cases that are not in the run. The prohibition 'never use it to grow a trial run' covers deliberate growth only, and the --check output gives no way to notice this.",
+      "fix": "Add: 'When resuming, pass the same --limit the run was created with', or have the script drop sheet cases that are not in the run's case list during --run-id.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link.",
+      "file": "SKILL.md",
+      "problem": "This is a partial failure: the run exists and some results were posted. The skill does not say what to do next with the results that failed to post, for example after 5xx or network give-ups or single-item 4xx.",
+      "fix": "Add: 'If failed > 0: show the reasons; once the cause is fixed, run `--check --run-id <id>` then `--apply --run-id <id>` (after the user's yes). Results already posted are skipped.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "If it stops on the sheet (unknown status, a case id used twice, no Qase ids), show the rows; the user fixes the sheet, never you.",
+      "file": "SKILL.md",
+      "problem": "Three of the script's stop messages are in neither this list nor the failure table: 'Columns missing in the sheet: ...', 'Result sheet not found', and 'Project code missing or invalid'.",
+      "fix": "Add 'a required column missing (TC ID / Test Status), file not found, or invalid project code' to this sentence, or add one row to the failure table.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The report goes to `./out/run-report.json`.",
+      "file": "SKILL.md",
+      "problem": "The script writes the report only during --apply, including STOPPED EARLY. Dry run and --check never write it. template.md repeats the claim: 'Rows left out are printed with their row number and reported in `out/run-report.json`.'",
+      "fix": "Say 'After --apply, the report goes to `./out/run-report.json`', and make the same change in template.md.",
+      "judge": "j3"
+     }
+    ],
+    "p0": 0,
+    "p1": 1
+   },
+   "quality_total": 87.5,
+   "carried_from": "after-2"
+  }
+ }
+}

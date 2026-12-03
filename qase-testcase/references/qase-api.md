@@ -22,11 +22,11 @@ Sources: developers.qase.io and the official generated client `qase-api-client` 
 | Create one case | `POST /case/{code}` -> `result.id` |
 | Custom fields (ids, type, options) | `GET /custom_field?limit=100&offset=N` (`result.entities[{id, title, type, value, is_required, internal_id?}]`) |
 | List cases of a suite (duplicate lookup) | `GET /case/{code}?suite_id=N&limit=100&offset=N` |
-| Update one case (duplicate policy `update`) | `PATCH /case/{code}/{id}` with only the fields that have a value |
+| Replace one case (duplicate policy `replace`; `update` is the old alias) | `PATCH /case/{code}/{id}` with only the fields that have a value |
 
 ## Case payload fields (TestCaseCreate)
 
-`title` (required, max 255), `description`, `preconditions`, `postconditions`, `severity`, `priority`, `behavior`, `type`, `layer`, `status` (all integer option ids), `is_flaky` (int), `suite_id`, `milestone_id`, `isManual` + `isToBeAutomated` (booleans; replace the deprecated integer `automation`), `steps_type` (`classic` | `gherkin`), `steps` (`[{action, expected_result, data, position?, attachments?, steps?}]`), `tags` (`[str]`), `parameters`, `attachments` (hashes), `custom_field` (`{ "<field id>": "<string value>" }`, scalar strings only; for select-type fields the value is the **option id** as a string).
+`title` (required, max 255), `description`, `preconditions`, `postconditions`, `severity`, `priority`, `behavior`, `type`, `layer`, `status` (all integer option ids), `is_flaky` (int), `suite_id`, `milestone_id`, `automation` (integer 0/1/2; the importer sends this one because a real workspace rejected the newer `isManual` / `isToBeAutomated` booleans with 422), `steps_type` (`classic` | `gherkin`), `steps` (`[{action, expected_result, data, position?, attachments?, steps?}]`), `tags` (`[str]`), `parameters`, `attachments` (hashes), `custom_field` (`{ "<field id>": "<string value>" }`, scalar strings only; for select-type fields the value is the **option id** as a string).
 
 The integer ids for severity, priority, type, behavior, layer and status are **not** documented as fixed constants, so the importer reads them from `/system_field`. `qase_common.FALLBACK_IDS` exists only to render an offline dry-run and is never sent to a real workspace.
 
@@ -40,7 +40,7 @@ Workspaces can define custom case statuses, and the default status ids are then 
 
 ## Duplicates
 
-Existing cases of the target suite are listed once per suite (`GET /case/{code}?suite_id=N`). A CSV case is a duplicate when the normalised title matches and, if the CSV row has an `id`, the existing case's description starts with `Original ID: <id>` (or has no such line). Each existing case is matched at most once, so repeated titles with different ids stay separate. Policy `skip` leaves it alone, policy `update` sends `PATCH /case/{code}/{id}`.
+Existing cases of the target suite are listed once per suite (`GET /case/{code}?suite_id=N`). A CSV case is a duplicate when the normalised title matches and, if the CSV row has an `id`, the existing case's description starts with `Original ID: <id>` (or has no such line). Each existing case is matched at most once, so repeated titles with different ids stay separate. Policy `skip` leaves it alone, policy `replace` sends `PATCH /case/{code}/{id}`.
 
 ## Assumptions to verify on the first real run
 

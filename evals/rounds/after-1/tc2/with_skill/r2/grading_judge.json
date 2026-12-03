@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "tc2-report",
+   "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project.",
+   "passed": true,
+   "evidence": "Reply: \"Qase now has 6 new cases in Demo (MAP), 1 case was skipped, and none failed.\" ... \"The full report ... is at `/.../tc2/with_skill/r2/work/out/import-report.json`. You can open the project at https://app.qase.io/project/MAP.\" qase_state agrees (cases 1001-1006 added); report file exists."
+  }
+ ]
+}

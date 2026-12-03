@@ -1,0 +1,112 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 8, "2": 6, "3": 7, "4": 7, "5": 7, "6": 7, "7": 7, "9": 6},
+  "reasons": {
+    "1": "Well-formed name; 496-character description states what and when with English and Thai triggers in the first 250 characters, but has no negative boundary against the neighbouring qase-testcase skill.",
+    "2": "Step 0 to Step 4 are numbered with clear inputs and outputs, but the trial it recommends has no defined next step (same title refused, --run-id targets a run holding only N cases) and the 'test project' trial cannot work with the user's sheet.",
+    "3": "413/429/5xx, duplicate ids, unknown status, missing cases, same-title runs, partial failure resume, systematic failure and 422 custom fields are covered; missing are the title-mismatch branch, a missing or invalid token, and a crash mid-apply that skips the report.",
+    "4": "A clear stop exists before --apply (show --check output, confirm project and run title), but the user is not required to see the left-out rows or title-mismatch warnings, and nothing gates the --allow-title-mismatch bypass the script suggests.",
+    "5": "Exact commands, flags, comment formats and status mapping are given, but the script path is relative while .env and the report use the cwd, --allow-title-mismatch is undocumented, and the trial instructions are not followable as written.",
+    "6": "Both references exist and match the scripts in most claims, but the '10 results' abort threshold is described wrongly, the report is not written on every stop as claimed, and the References list does not say when to open each file.",
+    "7": "Lean 74-line body with detail pushed into references/, but it carries one user's conversation residue and repeats the 'not verified live' caveat and the comment format in several places.",
+    "9": "Token handling and hand-written API calls are prohibited with reasons, but there is no prohibition on bypassing the title-mismatch guard, renaming a run to dodge the duplicate-title refusal, or the agent editing statuses in the user's result sheet."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 5,
+      "quote": "For a first run always recommend a trial of 3-5 rows in a **test project** and checking the result in Qase before running everything",
+      "file": "SKILL.md",
+      "problem": "read_sheet keeps only rows whose TC ID prefix equals the --project code (`m.group(1).upper() != code` -> left out), so a sheet mapped to MAP-123 ids gives zero rows in any other project and the script exits with 'No rows with a <CODE>-<number> Qase id'. The recommended test-project trial cannot be run with the user's sheet, and the skill never says the cases must first be imported into the test project and a copy of the sheet re-mapped. qase-api.md repeats the same advice ('do the 3-5 row trial in a test project first').",
+      "fix": "Either recommend the trial in the real project with --limit 3-5 and a throwaway title, or state the prerequisite: import the cases into the test project with qase-testcase, map a copy of the sheet to that project's ids, then run against the test project's path."
+    },
+    {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Run stopped or some results failed: re-run with `--run-id <id>` (printed at the end). Cases that already have a result in that run are skipped, so nothing is posted twice.",
+      "file": "SKILL.md",
+      "problem": "Step 0 asks for 'Run only the first N rows as a trial', and with --limit the run is created with only those N cases (`cases` is built from the truncated todo). The skill gives no next step for the full run. The same title is refused. A new title leaves a second run that the skill cannot delete. --run-id without --limit would post results for cases that are not in the run: the script never adds cases to an existing run, and the Qase behaviour is unverified (assumption 3 in qase-api.md).",
+      "fix": "Add an 'After the trial' step. Example: the trial uses '<title> - trial' and the full run uses the real title, and the user is told to delete the trial run by hand in Qase. Also state that --run-id only continues the same row set and must be run with the same --limit that created the run."
+    },
+    {
+      "severity": "P1",
+      "dimension": 3,
+      "quote": "that sheet titles match the Qase case titles (protects against a wrong or stale id mapping)",
+      "file": "SKILL.md",
+      "problem": "In --check a mismatch only prints 'WARNING: N sheet title(s) differ' and then 'Check OK'. --apply then stops and tells the agent to 'pass --allow-title-mismatch'. SKILL.md never mentions that flag, never asks for the mismatch list to be shown at the confirmation point, and does not forbid adding the flag without the user. So either the confirmed apply fails, or the agent bypasses the guard and posts results onto the wrong cases.",
+      "fix": "In step 2 add: 'If the output contains WARNING: N sheet title(s) differ, show every listed row to the user and do not apply. Pass --allow-title-mismatch only when the user confirms the titles were edited on purpose; otherwise fix the TC ID mapping first.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "It comes from `QASE_API_TOKEN` (environment or a `.env` file in the folder where the command runs).",
+      "file": "SKILL.md",
+      "problem": "There is no branch for a missing token (the script exits with 'Qase API error: HTTP 0: QASE_API_TOKEN is not set') or for 401 (wrong or expired token), so the agent has to guess what to tell the user.",
+      "fix": "Add: 'If --check prints QASE_API_TOKEN is not set or HTTP 401, stop and ask the user to export QASE_API_TOKEN in their own terminal or put it in a gitignored .env in the working folder, then re-run --check. Never ask for the value. HTTP 403 means the token role is read-only.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Writes `out/run-report.json` and prints the link to the run.",
+      "file": "SKILL.md",
+      "problem": "A 401/403/404 during posting is re-raised from send_results. The script then exits through 'Qase API error: ...' without writing the report or printing the --run-id hint, although the run already exists.",
+      "fix": "Say that in this case the run id comes from the earlier 'Run created: #<id>' line, and that the run is continued with --run-id once the cause is fixed."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "stops by itself when the first 10 results all fail, printing Qase's reason",
+      "file": "SKILL.md",
+      "problem": "`if not done and len(failed) >= ABORT_AFTER_FAILURES` is only checked after each 100-row batch, and a rejected batch is first re-sent one by one. Up to 100 single results therefore fail before the script stops.",
+      "fix": "Describe it as 'stops after the first batch (up to 100 results) when every result in it failed', or move the check into the per-item loop."
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "The user has said the 5 UNMATCHED rows of their sheet must not be in the run: this is how that is done.",
+      "file": "SKILL.md",
+      "problem": "This is conversation residue from one user's sheet baked into a reusable skill, and it means nothing to the next user.",
+      "fix": "Delete the sentence; the rule before it already says unmatched rows are left out and listed."
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "this API path has not been verified against a live workspace",
+      "file": "SKILL.md",
+      "problem": "The 'unverified' caveat appears in Step 0, again in Known limits ('Not verified against a live Qase workspace yet') and again in qase-api.md's assumption list. The comment-link format is described in both SKILL.md and template.md. The attachments note appears in Step 4 and in Known limits.",
+      "fix": "Keep the assumption list only in qase-api.md and the comment format only in template.md, and point to each once from SKILL.md."
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Same title again without `--run-id` is refused on purpose, because posting again would add a second result to every case.",
+      "file": "SKILL.md",
+      "problem": "The guard only matches the normalised title. Nothing stops the agent from getting past the refusal by changing the title (for example appending '(2)'), which creates a duplicate run the skill cannot delete.",
+      "fix": "Add: 'Never change the title to get past this refusal; ask the user whether to continue the existing run with --run-id or deliberately create a new one.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Fix problems in the sheet first (unknown status, a case id used twice, the sheet not mapped to Qase ids).",
+      "file": "SKILL.md",
+      "problem": "It does not say who fixes the sheet. Nothing stops the agent from editing the user's result sheet itself, for example guessing a status for an unknown value or dropping a duplicate row, which would falsify recorded results.",
+      "fix": "Add: 'List the problem rows to the user and let them correct the sheet; never change a Test Status or TC ID value yourself.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/create_test_run.py \"<Test result file path>\" --project \"<Project path>\" --title \"<Test run title>\" [--limit N]",
+      "file": "SKILL.md",
+      "problem": "The script path is relative to the skill folder, while .env is read from the current directory and out/run-report.json is written there. The agent is not told which working directory to use.",
+      "fix": "Use `python3 <skill-dir>/scripts/create_test_run.py ...` run from the user's working folder (where the .env lives), and say that the report is written to ./out/run-report.json."
+    },
+    {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "or import a result sheet such as \"3_links_by_suite.csv\"",
+      "file": "SKILL.md",
+      "problem": "'import a result sheet' is close to the qase-testcase skill's case import, and the description has no negative boundary, so case-import requests can trigger this skill.",
+      "fix": "Append: 'Do NOT use for creating or importing test cases or for mapping sheet ids to Qase (use qase-testcase).'"
+    }
+  ]
+}

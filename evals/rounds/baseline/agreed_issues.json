@@ -1,0 +1,33 @@
+{
+ "note": "P1 issues raised by at least 2 of the 3 judges, grouped by hand from judges/*.json (same quoted line and same problem). Each was checked against the scripts before fixing.",
+ "issues": [
+  {"skill": "qase-testcase", "id": "tc-replace-promise", "severity": "P1", "judges": ["j1", "j2"], "also_p2": ["j3"],
+   "summary": "The Yes (replace) explanation says empty cells never erase data, but the description is always rewritten with the Original ID line and same-title cases made by hand also match",
+   "verified": "import_to_qase.py build_payload prepends 'Original ID: <id>'; find_duplicate accepts an existing case with no Original ID",
+   "fix": "SKILL.md Step 0 now states both facts before the user answers"},
+  {"skill": "qase-testcase", "id": "tc-empty-title", "severity": "P1", "judges": ["j1", "j3"],
+   "summary": "SKILL.md says an empty title aborts the run; for CSV input the row is dropped silently",
+   "verified": "qase_common.read_qase_csv: if not title: continue",
+   "fix": "Dry-run step says empty-title CSV rows are dropped and to compare the case count with the file"},
+  {"skill": "qase-testcase", "id": "tc-xlsx-path", "severity": "P1", "judges": ["j2", "j3"], "also_p2": ["j1"],
+   "summary": "Step 0 lets an .xlsx path go straight to import_to_qase.py, which reads only CSV/JSON; after converting, the later steps still use the original path",
+   "verified": "load_cases reads every non-.csv file as JSON",
+   "fix": "Step 0 table: .xlsx and Google Sheet go through step 1 first and the import uses out/qase-cases.json"},
+  {"skill": "qase-testcase", "id": "tc-cf-label", "severity": "P1", "judges": ["j2", "j3"],
+   "summary": "references/column-mapping.md says select-type custom fields need the option id; the importer needs the label",
+   "verified": "custom_field_payload looks the label up and aborts on anything else",
+   "fix": "column-mapping.md corrected"},
+  {"skill": "qase-create-test-run", "id": "run-trial-project", "severity": "P1", "judges": ["j1", "j2", "j3"],
+   "summary": "The trial is recommended in a test project, but the script drops every row whose TC ID prefix is not that project's code",
+   "verified": "create_test_run.py read_sheet: m.group(1).upper() != code -> left out",
+   "fix": "Trial now runs in the same project under its own title; a test project only if the sheet is mapped to it"},
+  {"skill": "qase-create-test-run", "id": "run-trial-to-full", "severity": "P1", "judges": ["j1", "j2", "j3"],
+   "summary": "No step from a --limit trial run to the full run: the same title is refused, and --run-id would post results for cases not in the run",
+   "verified": "same-title guard in main(); --run-id posts without checking run membership",
+   "fix": "New section 'Trial before a first full run' with the exact sequence and a ban on --run-id for adding rows"},
+  {"skill": "qase-create-test-run", "id": "run-title-mismatch", "severity": "P1", "judges": ["j2", "j3"], "also_p2": ["j1"],
+   "summary": "--check only warns on title mismatches and --apply suggests --allow-title-mismatch, which SKILL.md never mentions or limits",
+   "verified": "main(): mismatch -> WARNING at check, SystemExit at apply naming the flag",
+   "fix": "Failure table: show every mismatch line; the flag only after the user confirms the titles were edited on purpose"}
+ ]
+}

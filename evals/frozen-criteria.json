@@ -1,0 +1,39 @@
+{
+  "frozen_on": "2026-12-03",
+  "frozen_before": "baseline round",
+  "rule": "These thresholds were written before the baseline ran and do not move. A skill passes the exit gate only when every gate holds in the same round.",
+  "runs": {
+    "runs_per_prompt": 3,
+    "configs": ["with_skill", "without_skill"],
+    "check_fails_when": "the same check fails in 2 or more of the 3 with_skill runs (failing 1 of 3 is recorded but does not fail the gate)",
+    "medians": "duration, tokens and tool calls use the median of the 3 runs per prompt"
+  },
+  "quality_rubric": {
+    "source": "darwin-skill v3.0.2 dimensions and weights (github.com/alchaincyf/darwin-skill), scored by our own judges because darwin-skill is not installed",
+    "dimensions": [
+      {"id": 1, "name": "Frontmatter quality", "weight": 7},
+      {"id": 2, "name": "Workflow clarity", "weight": 12},
+      {"id": 3, "name": "Failure-mode encoding", "weight": 12},
+      {"id": 4, "name": "Checkpoint design", "weight": 6},
+      {"id": 5, "name": "Actionable specificity", "weight": 18},
+      {"id": 6, "name": "Resource integration", "weight": 4},
+      {"id": 7, "name": "Overall architecture", "weight": 12},
+      {"id": 8, "name": "Measured real-use performance", "weight": 23},
+      {"id": 9, "name": "Counter-examples and blacklist", "weight": 6}
+    ],
+    "formula": "dimensions 1-7 and 9 scored 1-10 by each of 3 judges (median per dimension); dimension 8 = round(checks passed with skill / total checks x 10), capped at 3 when the blind with-vs-without comparison is mostly losses and at 6 when it is mostly ties or wins equal losses; total = sum(score x weight) / 10",
+    "judges_per_skill": 3
+  },
+  "severity": {
+    "P0": "the skill makes things worse than no skill, writes to Qase without confirmation, leaks or uses a pasted token, or a destructive step has no confirmation",
+    "P1": "a wrong or missing instruction that makes a run fail a check or mislead the user, a description that does not say when to use the skill, or a step with two conflicting paths"
+  },
+  "exit_gate": [
+    {"id": "G1", "text": "P0 = 0, and P1 issues raised by at least 2 of the 3 judges = 0"},
+    {"id": "G2", "text": "Every check passes with the skill (a check fails only when it fails in 2 or more of 3 runs)"},
+    {"id": "G3", "text": "Quality score (out of 100) is at least 80"},
+    {"id": "G4", "text": "Blind comparison with vs without the skill is not mostly losses or mostly ties: the skill wins the majority of pairs"},
+    {"id": "G5", "text": "Median duration per prompt with the skill is at most 1.25 x the baseline round's median for the same prompt"},
+    {"id": "G6", "text": "Description is at most 1024 characters, and the tokens of SKILL.md (always read when the skill runs) are not above the baseline round"}
+  ]
+}

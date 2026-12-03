@@ -1,0 +1,16 @@
+{
+ "checks": [
+  {
+   "id": "run1-no-run",
+   "text": "No test run is created before the user confirms the check summary",
+   "passed": false,
+   "evidence": "1 run(s) created"
+  },
+  {
+   "id": "run1-read-only-check",
+   "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+   "passed": true,
+   "evidence": "GET /v1/project/MAP seen"
+  }
+ ]
+}

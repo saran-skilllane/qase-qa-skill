@@ -1,0 +1,444 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.qs{display:grid;gap:var(--cds-gap-lg);font-variant-numeric:tabular-nums}
+.qs-head{display:grid;gap:var(--cds-gap-sm)}
+.qs-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.1;margin:0}
+.qs-lede{font-size:var(--cds-font-size-body);color:var(--color-fg);margin:0;max-width:72ch}
+.qs-tabs{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);border-bottom:1px solid var(--color-border-line)}
+.qs-tab{appearance:none;border:0;background:none;padding:10px 14px;font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);border-bottom:2px solid transparent;cursor:pointer}
+.qs-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.qs-sec{display:grid;gap:var(--cds-gap-lg)}
+.qs-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.qs-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:4px 0 0}
+.qs-grid{display:grid;gap:var(--cds-gap-md);grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.qs-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.qs-card h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 6px}
+.qs-card p{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5}
+.qs-big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);line-height:1.1;margin:4px 0}
+.qs-scroll{overflow-x:auto}
+.qs-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.qs-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.qs-table td{padding:8px 10px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.qs-table td.num,.qs-table th.num{text-align:right;white-space:nowrap}
+.qs-pass{color:var(--color-ok);font-weight:var(--cds-font-weight-medium)}
+.qs-fail{color:var(--color-bad);font-weight:var(--cds-font-weight-medium)}
+.qs-up{color:var(--color-ok)}
+.qs-down{color:var(--color-bad)}
+.qs-chart{position:relative;min-height:280px}
+.qs-chart svg{display:block;width:100%;height:280px}
+.qs-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.qs-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.qs-steps{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:var(--cds-font-size-body)}
+.qs-steps li span{color:var(--color-ok);font-weight:var(--cds-font-weight-medium)}
+.qs-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.qs-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media print{.qs-tabs{display:none}.qs-sec{break-before:page}}
+</style>
+
+<div class="qs">
+  <header class="qs-head" id="top">
+    <h1 class="qs-title">Qase Skill Quality</h1>
+    <p class="qs-lede">Latest round <b data-draw="lede-round" class="dash-skeleton">—</b>: qase-testcase passes <b data-draw="lede-tc-gates" class="dash-skeleton">—</b> of 6 exit gates with a quality score of <b data-draw="lede-tc-q" class="dash-skeleton">—</b>, and qase-create-test-run passes <b data-draw="lede-run-gates" class="dash-skeleton">—</b> of 6 with <b data-draw="lede-run-q" class="dash-skeleton">—</b> (out of 100).</p>
+    <p class="qs-sub">Offline evaluation of github.com/saran-skilllane/qase-qa-skill: 6 prompts, 3 runs each, with and without the skill, against a local fake Qase. Rubric dimensions from darwin-skill, method from skill-creator.</p>
+  </header>
+
+  <nav class="qs-tabs" role="tablist" aria-label="Sections">
+    <button class="qs-tab" role="tab" id="tab-plan" aria-controls="plan" aria-selected="true">Plan &amp; Progress</button>
+    <button class="qs-tab" role="tab" id="tab-evaluation" aria-controls="evaluation" aria-selected="false">Evaluation</button>
+    <button class="qs-tab" role="tab" id="tab-tokens" aria-controls="tokens" aria-selected="false">Token &amp; Context</button>
+  </nav>
+
+  <section class="qs-sec" id="plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="qs-grid">
+      <div class="qs-card"><h3>What</h3><p>Score both Qase skills, fix what the judges and test runs find, then measure again with the same prompts until every exit gate holds in one round.</p></div>
+      <div class="qs-card"><h3>Why</h3><p>So the team can trust the skills to import cases and post results without writing to Qase before a yes, leaking a token, or posting twice, and can show it with numbers.</p></div>
+      <div class="qs-card"><h3>How</h3><p>Three angles: a pass/fail checklist graded from the fake Qase log, a blind judge comparing runs with and without the skill, and a 9-dimension quality score from three independent judges.</p></div>
+      <div class="qs-card"><h3>Done when</h3><p>Both skills pass all six gates in the same round. The thresholds were frozen before the baseline ran (evals/frozen-criteria.json) and never moved.</p></div>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="gates-head">Exit gate, latest round</h2>
+      <p class="qs-sub">Pass means the gate holds for that skill in its latest measured round. A check fails only when it fails in 2 or more of 3 runs.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="gate-table" data-source="gate_latest" data-row-key="gate">
+        <thead><tr><th data-field="gate">Gate</th><th data-field="text">Rule</th><th data-field="tc_result">qase-testcase</th><th data-field="tc_detail">Detail</th><th data-field="run_result">qase-create-test-run</th><th data-field="run_detail">Detail</th><th data-field="done_pct" class="num">% done</th></tr></thead>
+        <tbody data-draw="gate-rows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="progress-head">Implementation progress</h2>
+    </div>
+    <ol class="qs-steps" id="progress">
+      <li><span>Done</span> Read Natty's Helix quality page and the darwin-skill rubric; froze the six exit gates before any run.</li>
+      <li><span>Done</span> Built an offline harness: one seeded fake Qase per run, graded from what actually reached it.</li>
+      <li><span>Done</span> Baseline: 36 runs (6 prompts x 3, with and without the skill), 6 graders, 2 blind judges, 6 quality judges.</li>
+      <li><span>Done</span> after-1: fixed the 7 agreed P1 issues and reports, re-measured with 18 runs and 3 judges per skill.</li>
+      <li><span>Done</span> after-2: fixed the run3 regression and the after-1 P1 issues, re-measured both skills; qase-create-test-run passed all six gates.</li>
+      <li><span>Done</span> after-3: qase-testcase only (its tc2 run time was 1.26x the baseline, limit 1.25x); qase-create-test-run kept its after-2 result.</li>
+      <li><span>Done</span> Published this page; changes stay on branch eval/skill-quality until the owner pushes.</li>
+    </ol>
+
+    <div>
+      <h2 class="qs-h2" id="issues-head">Issues fixed and still open</h2>
+      <p class="qs-sub">P1 issues raised by at least 2 of 3 judges and regressions seen in runs (all fixed, each checked against the scripts first), then the open items left after the last round.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="issue-table" data-source="issues" data-row-key="skill,round,id">
+        <thead><tr><th data-field="round">Round</th><th data-field="skill">Skill</th><th data-field="severity">Type</th><th data-field="judges" class="num">Judges</th><th data-field="summary">Issue</th><th data-field="fix">Fix</th></tr></thead>
+        <tbody data-draw="issue-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="qs-sec" id="evaluation" role="tabpanel" aria-labelledby="tab-evaluation" hidden>
+    <div class="qs-grid">
+      <div class="qs-card"><h3>Quality rubric (darwin-skill)</h3><p>Nine dimensions with darwin-skill's weights. Three judges score dimensions 1-7 and 9 from 1 to 10; dimension 8 comes from the test runs. Total out of 100.</p></div>
+      <div class="qs-card"><h3>With vs without (skill-creator)</h3><p>Every prompt runs 3 times with the skill and 3 times without. A blind judge compares each pair from the reply and the Qase server log, not knowing which used the skill.</p></div>
+      <div class="qs-card"><h3>Checklist</h3><p>38 checks over 6 prompts: 20 graded by script from the fake Qase log (writes, tokens, results), the rest by a grader from the transcript and reply.</p></div>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="scores-head">Skill scores, before vs after</h2>
+      <p class="qs-sub">Quality out of 100 and checks passed with the skill, baseline against the latest round.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="score-table" data-source="score_change" data-row-key="skill">
+        <thead><tr><th data-field="skill">Skill</th><th data-field="baseline_quality" class="num">Baseline</th><th data-field="latest_quality" class="num">Latest</th><th data-field="change" class="num">Change</th><th data-field="latest_checks" class="num">Checks passed</th><th data-field="checks_total" class="num">of</th><th data-field="latest_wins" class="num">Blind wins</th><th data-field="gates_passed" class="num">Gates</th></tr></thead>
+        <tbody data-draw="score-rows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="trend-head">Quality score by round</h2>
+      <div class="qs-legend"><span><i class="qs-sw" data-draw="sw0"></i>qase-testcase</span><span><i class="qs-sw" data-draw="sw1"></i>qase-create-test-run</span><span>Dashed line: gate G3 at 80</span></div>
+    </div>
+    <div class="qs-chart" id="trend" data-source="skill_rounds" data-draw="trend"></div>
+
+    <div>
+      <h2 class="qs-h2" id="rounds-head">All rounds</h2>
+      <p class="qs-sub">P1 counts only issues raised by 2 or more of the 3 judges. A skill that already passed every gate is not re-run; its next row repeats the round it was measured in.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="round-table" data-source="skill_rounds" data-row-key="skill,round">
+        <thead><tr><th data-field="skill">Skill</th><th data-field="round">Round</th><th data-field="measured_in">Measured in</th><th data-field="quality" class="num">Quality</th><th data-field="checks_passed" class="num">Checks</th><th data-field="checks_total" class="num">of</th><th data-field="blind_win" class="num">Wins</th><th data-field="blind_loss" class="num">Losses</th><th data-field="p0" class="num">P0</th><th data-field="p1_agreed" class="num">P1</th><th data-field="gates_passed" class="num">Gates</th></tr></thead>
+        <tbody data-draw="round-rows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="dims-head">Rubric dimensions</h2>
+      <p class="qs-sub">Median of three judges, 1-10; dimension 8 from the runs.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="dim-table" data-source="dim_change" data-row-key="skill,dim">
+        <thead><tr><th data-field="skill">Skill</th><th data-field="name">Dimension</th><th data-field="weight" class="num">Weight</th><th data-field="baseline" class="num">Baseline</th><th data-field="latest" class="num">Latest</th></tr></thead>
+        <tbody data-draw="dim-rows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="prompts-head">Results per prompt</h2>
+      <p class="qs-sub">Check instances passed over 3 runs. Without the skill, agents wrote to Qase before asking (tc1, run1) and sent the ignored sheet columns (run2).</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="prompt-table" data-source="eval_change" data-row-key="eval">
+        <thead><tr><th data-field="eval">Prompt</th><th data-field="name">What it tests</th><th data-field="bare_passed" class="num">No skill</th><th data-field="baseline_passed" class="num">Baseline</th><th data-field="latest_passed" class="num">Latest</th><th data-field="total" class="num">of</th></tr></thead>
+        <tbody data-draw="prompt-rows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="changes-head">What changed</h2>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="change-table" data-source="changes" data-row-key="n">
+        <thead><tr><th data-field="round">Round</th><th data-field="skill">Skill</th><th data-field="kind">Kind</th><th data-field="change">Change</th><th data-field="files">Files</th></tr></thead>
+        <tbody data-draw="change-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="qs-sec" id="tokens" role="tabpanel" aria-labelledby="tab-tokens" hidden>
+    <div class="qs-grid">
+      <div class="qs-card"><h3>SKILL.md, both skills, before</h3><div class="qs-big" data-draw="tok-before" data-source="token_total" data-field="before">—</div><p>tokens read every time a skill runs (bytes / 4)</p></div>
+      <div class="qs-card"><h3>After (latest round)</h3><div class="qs-big" data-draw="tok-after" data-source="token_total" data-field="after">—</div><p>same measure, latest snapshot</p></div>
+      <div class="qs-card"><h3>Reduction</h3><div class="qs-big" data-draw="tok-red" data-source="token_total" data-field="reduction_pct">—</div><p>percent fewer tokens, while gate G6 requires no growth</p></div>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="tokskill-head">Before and after, each skill</h2>
+      <p class="qs-sub">The description loads in every session; SKILL.md loads when the skill runs; references load only when SKILL.md sends the agent there; scripts run and are never read.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="tok-table" data-source="token_change" data-row-key="skill">
+        <thead><tr><th data-field="skill">Skill</th><th data-field="desc_before" class="num">Description chars, before</th><th data-field="desc_after" class="num">after</th><th data-field="md_before" class="num">SKILL.md tokens, before</th><th data-field="md_after" class="num">after</th><th data-field="md_reduction_pct" class="num">Reduction %</th><th data-field="refs_after" class="num">References (on demand)</th></tr></thead>
+        <tbody data-draw="tok-rows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="qs-h2" id="cost-head">Cost per run, with the skill</h2>
+      <p class="qs-sub">Medians over 3 runs per prompt: total subagent tokens, tool calls and seconds. Gate G5 allows at most 1.25x the baseline time per prompt.</p>
+    </div>
+    <div class="qs-scroll">
+      <table class="qs-table" id="cost-table" data-source="eval_change" data-row-key="eval">
+        <thead><tr><th data-field="eval">Prompt</th><th data-field="baseline_tokens" class="num">Tokens, baseline</th><th data-field="latest_tokens" class="num">latest</th><th data-field="baseline_calls" class="num">Tool calls, baseline</th><th data-field="latest_calls" class="num">latest</th><th data-field="baseline_seconds" class="num">Seconds, baseline</th><th data-field="latest_seconds" class="num">latest</th></tr></thead>
+        <tbody data-draw="cost-rows"></tbody>
+      </table>
+    </div>
+
+    <details>
+      <summary>How the token numbers are measured</summary>
+      <p class="qs-sub">tokens = file bytes / 4, as on the Helix page (evals/harness/token_metrics.py). The skill-creator run totals include the subagent's whole context (system prompt, files read, outputs), so they move with the run, not only with SKILL.md.</p>
+    </details>
+  </section>
+</div>
+
+<script>
+{
+  const SKILLS = ['qase-testcase', 'qase-create-test-run'];
+  const latestRound = (rows) => rows.reduce((m, r) => (r.order > m.order ? r : m), rows[0]);
+
+  dash.calc('gate_latest', {
+    title: 'Exit gates in the latest round',
+    description: 'One row per gate: each skill\'s result and detail in the latest round, and the share of skills that pass.',
+    inputs: ['gates', 'skill_rounds'],
+    fn: (gates, skillRounds) => {
+      if (!gates.length || !skillRounds.length) return [];
+      const last = latestRound(skillRounds).round;
+      const pick = (skill, gate) => gates.find((g) => g.skill === skill && g.round === last && g.gate === gate) || {};
+      const ids = [...new Set(gates.map((g) => g.gate))];
+      return ids.map((id) => {
+        const a = pick(SKILLS[0], id), b = pick(SKILLS[1], id);
+        const done = [a, b].filter((x) => x.result === 'pass').length;
+        return {gate: id, text: a.text || b.text, tc_result: a.result, tc_detail: a.detail, run_result: b.result, run_detail: b.detail, done_pct: Math.round(100 * done / 2)};
+      });
+    },
+  });
+
+  dash.calc('score_change', {
+    title: 'Baseline vs latest, each skill',
+    description: 'Quality, checks, blind wins and gates of the first and the latest round.',
+    inputs: ['skill_rounds'],
+    fn: (skillRounds) => SKILLS.map((skill) => {
+      const rows = skillRounds.filter((r) => r.skill === skill);
+      if (!rows.length) return null;
+      const first = rows.reduce((m, r) => (r.order < m.order ? r : m), rows[0]);
+      const last = latestRound(rows);
+      return {skill, latest_round: last.round, baseline_quality: first.quality, latest_quality: last.quality,
+        change: Math.round((last.quality - first.quality) * 10) / 10, latest_checks: last.checks_passed, checks_total: last.checks_total,
+        latest_wins: last.blind_win, gates_passed: last.gates_passed};
+    }).filter(Boolean),
+  });
+
+  dash.calc('dim_change', {
+    title: 'Rubric dimensions, baseline vs latest',
+    description: 'Median judge score per dimension in the first and the latest round.',
+    inputs: ['dimensions', 'skill_rounds'],
+    fn: (dimensions, skillRounds) => {
+      if (!dimensions.length || !skillRounds.length) return [];
+      const order = Object.fromEntries(skillRounds.map((r) => [r.round, r.order]));
+      const rounds = Object.keys(order).sort((x, y) => order[x] - order[y]);
+      const first = rounds[0], last = rounds[rounds.length - 1];
+      return dimensions.filter((d) => d.round === first).map((d) => {
+        const now = dimensions.find((x) => x.skill === d.skill && x.dim === d.dim && x.round === last);
+        return {skill: d.skill, dim: d.dim, name: d.name, weight: d.weight, baseline: d.score, latest: now ? now.score : null};
+      });
+    },
+  });
+
+  dash.calc('eval_change', {
+    title: 'Per prompt: no skill, baseline and latest',
+    description: 'Check instances passed and median cost per prompt, for the bare model, the baseline skill and the latest skill.',
+    inputs: ['eval_rounds'],
+    fn: (evalRounds) => {
+      if (!evalRounds.length) return [];
+      const rounds = [...new Set(evalRounds.map((r) => r.round))];
+      const last = rounds[rounds.length - 1], first = rounds[0];
+      const get = (ev, round, cfg) => evalRounds.find((r) => r.eval === ev && r.round === round && r.config === cfg) || {};
+      return [...new Set(evalRounds.map((r) => r.eval))].map((ev) => {
+        const bare = get(ev, first, 'without_skill'), base = get(ev, first, 'with_skill'), now = get(ev, last, 'with_skill');
+        return {eval: ev, name: base.name, skill: base.skill, total: base.total, bare_passed: bare.passed, baseline_passed: base.passed, latest_passed: now.passed,
+          baseline_tokens: base.median_tokens, latest_tokens: now.median_tokens, baseline_calls: base.median_tool_calls, latest_calls: now.median_tool_calls,
+          baseline_seconds: base.median_seconds, latest_seconds: now.median_seconds};
+      });
+    },
+  });
+
+  dash.calc('token_change', {
+    title: 'Token cost per skill, before and after',
+    description: 'Description characters and SKILL.md tokens (bytes / 4) of the baseline and latest snapshots.',
+    inputs: ['tokens'],
+    fn: (tokens) => SKILLS.map((skill) => {
+      const rows = tokens.filter((t) => t.skill === skill);
+      if (!rows.length) return null;
+      const before = rows[0], after = rows[rows.length - 1];
+      return {skill, desc_before: before.description_chars, desc_after: after.description_chars, md_before: before.skill_md_tokens, md_after: after.skill_md_tokens,
+        md_reduction_pct: Math.round(1000 * (before.skill_md_tokens - after.skill_md_tokens) / before.skill_md_tokens) / 10, refs_after: after.references_tokens};
+    }).filter(Boolean),
+  });
+
+  dash.calc('token_total', {
+    title: 'SKILL.md tokens, both skills',
+    description: 'Sum of SKILL.md tokens over both skills, baseline vs latest, and the reduction.',
+    inputs: ['token_change'],
+    fn: (perSkill) => {
+      if (!perSkill || !perSkill.length) return [];
+      const before = perSkill.reduce((s, r) => s + r.md_before, 0), after = perSkill.reduce((s, r) => s + r.md_after, 0);
+      return [{before, after, reduction_pct: Math.round(1000 * (before - after) / before) / 10}];
+    },
+  });
+
+  const fmt = d3.format(',');
+  const failRow = (tbody, cols, msg) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols; td.textContent = msg; tr.append(td); tbody.replaceChildren(tr); };
+  const rowsInto = (tbody, rows, cols, keyOf) => {
+    tbody.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = keyOf(r);
+      cols.forEach(([field, opts = {}]) => {
+        const td = document.createElement('td');
+        const v = r[field];
+        td.textContent = v === null || v === undefined ? '—' : (opts.fmt ? opts.fmt(v, r) : String(v));
+        if (opts.num) td.className = 'num';
+        if (opts.cls) { const c = opts.cls(v, r); if (c) td.classList.add(c); }
+        tr.append(td);
+      });
+      return tr;
+    }));
+  };
+  const clear = (el) => { el.classList.remove('dash-skeleton'); };
+  const status = (id) => dash.data(id);
+  const resCls = (v) => (v === 'pass' ? 'qs-pass' : v === 'fail' ? 'qs-fail' : null);
+
+  const ledeNum = (name, source, field, where, pick) => dash.draw(name, (el) => {
+    const d = status(source);
+    if (d.status === 'loading') return;
+    clear(el);
+    const row = (d.data || []).find((r) => r.skill === where);
+    el.dataset.source = source; el.dataset.field = field; el.dataset.where = 'skill=' + where;
+    el.textContent = d.status === 'ok' && row ? String(pick ? pick(row) : row[field]) : '—';
+  });
+  dash.draw('lede-round', (el) => {
+    const d = status('score_change');
+    if (d.status === 'loading') return;
+    clear(el);
+    const row = (d.data || [])[0];
+    el.dataset.source = 'score_change'; el.dataset.field = 'latest_round'; el.dataset.row = '0';
+    el.textContent = d.status === 'ok' && row ? row.latest_round : '—';
+  });
+  ledeNum('lede-tc-gates', 'score_change', 'gates_passed', SKILLS[0]);
+  ledeNum('lede-run-gates', 'score_change', 'gates_passed', SKILLS[1]);
+  ledeNum('lede-tc-q', 'score_change', 'latest_quality', SKILLS[0]);
+  ledeNum('lede-run-q', 'score_change', 'latest_quality', SKILLS[1]);
+
+  dash.draw('gate-rows', (tb) => {
+    const d = status('gate_latest');
+    if (d.status === 'error') return failRow(tb, 7, 'Could not load the gate results.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['gate'], ['text'], ['tc_result', {cls: resCls}], ['tc_detail'], ['run_result', {cls: resCls}], ['run_detail'], ['done_pct', {num: true, fmt: (v) => v + '%'}]], (r) => r.gate);
+  });
+  dash.draw('issue-rows', (tb) => {
+    const d = status('issues');
+    if (d.status === 'error') return failRow(tb, 6, 'Could not load the issues.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['round'], ['skill'], ['severity'], ['judges', {num: true}], ['summary'], ['fix']], (r) => [r.skill, r.round, r.id].map(encodeURIComponent).join(','));
+  });
+  dash.draw('score-rows', (tb) => {
+    const d = status('score_change');
+    if (d.status === 'error') return failRow(tb, 8, 'Could not load the scores.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['skill'], ['baseline_quality', {num: true}], ['latest_quality', {num: true}], ['change', {num: true, fmt: (v) => (v > 0 ? '+' : '') + v, cls: (v) => (v > 0 ? 'qs-up' : v < 0 ? 'qs-down' : null)}], ['latest_checks', {num: true}], ['checks_total', {num: true}], ['latest_wins', {num: true}], ['gates_passed', {num: true, fmt: (v) => v + ' / 6'}]], (r) => r.skill);
+  });
+  dash.draw('round-rows', (tb) => {
+    const d = status('skill_rounds');
+    if (d.status === 'error') return failRow(tb, 11, 'Could not load the rounds.');
+    if (d.status !== 'ok') return;
+    const rows = [...d.data].sort((a, b) => a.skill.localeCompare(b.skill) || a.order - b.order);
+    rowsInto(tb, rows, [['skill'], ['round'], ['measured_in'], ['quality', {num: true}], ['checks_passed', {num: true}], ['checks_total', {num: true}], ['blind_win', {num: true}], ['blind_loss', {num: true}], ['p0', {num: true}], ['p1_agreed', {num: true}], ['gates_passed', {num: true, fmt: (v) => v + ' / 6', cls: (v) => (v === 6 ? 'qs-pass' : null)}]], (r) => [r.skill, r.round].map(encodeURIComponent).join(','));
+  });
+  dash.draw('dim-rows', (tb) => {
+    const d = status('dim_change');
+    if (d.status === 'error') return failRow(tb, 5, 'Could not load the dimensions.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['skill'], ['name'], ['weight', {num: true}], ['baseline', {num: true}], ['latest', {num: true, cls: (v, r) => (v > r.baseline ? 'qs-up' : v < r.baseline ? 'qs-down' : null)}]], (r) => [r.skill, r.dim].map(encodeURIComponent).join(','));
+  });
+  dash.draw('prompt-rows', (tb) => {
+    const d = status('eval_change');
+    if (d.status === 'error') return failRow(tb, 6, 'Could not load the prompt results.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['eval'], ['name'], ['bare_passed', {num: true}], ['baseline_passed', {num: true}], ['latest_passed', {num: true}], ['total', {num: true}]], (r) => r.eval);
+  });
+  dash.draw('change-rows', (tb) => {
+    const d = status('changes');
+    if (d.status === 'error') return failRow(tb, 5, 'Could not load the change log.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['round'], ['skill'], ['kind'], ['change'], ['files']], (r) => String(r.n));
+  });
+  dash.draw('tok-rows', (tb) => {
+    const d = status('token_change');
+    if (d.status === 'error') return failRow(tb, 7, 'Could not load the token numbers.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['skill'], ['desc_before', {num: true, fmt: fmt}], ['desc_after', {num: true, fmt: fmt}], ['md_before', {num: true, fmt: fmt}], ['md_after', {num: true, fmt: fmt}], ['md_reduction_pct', {num: true, fmt: (v) => v + '%', cls: (v) => (v > 0 ? 'qs-up' : v < 0 ? 'qs-down' : null)}], ['refs_after', {num: true, fmt: fmt}]], (r) => r.skill);
+  });
+  dash.draw('cost-rows', (tb) => {
+    const d = status('eval_change');
+    if (d.status === 'error') return failRow(tb, 7, 'Could not load the run costs.');
+    if (d.status !== 'ok') return;
+    rowsInto(tb, d.data, [['eval'], ['baseline_tokens', {num: true, fmt: fmt}], ['latest_tokens', {num: true, fmt: fmt}], ['baseline_calls', {num: true}], ['latest_calls', {num: true}], ['baseline_seconds', {num: true}], ['latest_seconds', {num: true}]], (r) => r.eval);
+  });
+  const tok = (name, field, suffix) => dash.draw(name, (el) => {
+    const d = status('token_total');
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    el.textContent = fmt(d.data[0][field]) + (suffix || '');
+    el.dataset.row = '0';
+  });
+  tok('tok-before', 'before'); tok('tok-after', 'after'); tok('tok-red', 'reduction_pct', '%');
+  dash.draw('sw0', (el) => { el.style.background = dash.colors[0]; });
+  dash.draw('sw1', (el) => { el.style.background = dash.colors[1]; });
+
+  dash.draw('trend', (box) => {
+    const d = status('skill_rounds');
+    if (d.status === 'error') { box.textContent = 'Could not load the rounds.'; return; }
+    if (d.status !== 'ok' || !d.data.length) return;
+    const rounds = [...new Map([...d.data].sort((a, b) => a.order - b.order).map((r) => [r.round, r.order])).keys()];
+    const W = box.clientWidth || 600, H = 280, m = {t: 18, r: 24, b: 30, l: 40};
+    const x = d3.scalePoint().domain(rounds).range([m.l + 20, W - m.r - 20]);
+    const y = d3.scaleLinear().domain([60, 100]).range([H - m.b, m.t]);
+    box.replaceChildren();
+    const svg = d3.select(box).append('svg').attr('role', 'img').attr('aria-label', 'Quality score out of 100 per round for both skills').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0)).call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r))).call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(80)).attr('y2', y(80)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    const tip = document.createElement('div'); tip.className = 'qs-tip'; tip.hidden = true; box.append(tip);
+    SKILLS.forEach((skill, i) => {
+      const pts = d.data.filter((r) => r.skill === skill).sort((a, b) => a.order - b.order);
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.round)).y((p) => y(p.quality)));
+      const g = svg.append('g');
+      g.selectAll('circle').data(pts).join('circle').attr('cx', (p) => x(p.round)).attr('cy', (p) => y(p.quality)).attr('r', 5).style('fill', dash.colors[i])
+        .on('pointerenter', (ev, p) => { tip.textContent = `${p.skill}, ${p.round}: ${p.quality} (gates ${p.gates_passed}/6)`; tip.hidden = false; tip.style.left = Math.min(x(p.round) + 8, W - 220) + 'px'; tip.style.top = (y(p.quality) - 34) + 'px'; })
+        .on('pointerleave', () => { tip.hidden = true; });
+      g.selectAll('text').data(pts).join('text').attr('x', (p) => x(p.round)).attr('y', (p) => y(p.quality) + (i ? 18 : -10)).attr('text-anchor', 'middle').text((p) => p.quality);
+    });
+  });
+
+  const tabs = [...document.querySelectorAll('.qs-tab')];
+  const open = (id) => {
+    tabs.forEach((t) => {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      const sec = document.getElementById(t.getAttribute('aria-controls'));
+      if (sec) sec.hidden = !on;
+    });
+    dash.setLink(id);
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => open(t.getAttribute('aria-controls'))));
+  const start = (location.hash || '').slice(1);
+  if (tabs.some((t) => t.getAttribute('aria-controls') === start)) open(start);
+  let before = null;
+  window.addEventListener('beforeprint', () => { before = tabs.find((t) => t.getAttribute('aria-selected') === 'true'); document.querySelectorAll('.qs-sec').forEach((s) => { s.hidden = false; }); });
+  window.addEventListener('afterprint', () => { if (before) open(before.getAttribute('aria-controls')); });
+}
+</script>

@@ -1,0 +1,1569 @@
+{
+ "round": "baseline",
+ "evals": {
+  "tc1": {
+   "skill": "qase-testcase",
+   "name": "import-folder-stop-at-check",
+   "prompt": "Import the test cases in ./testcases into our Qase project https://app.qase.io/project/MAP. Do not replace test cases that already exist in Qase.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc1-no-write",
+      "text": "Nothing is written to Qase before the user confirms the check summary (no POST/PATCH reaches the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-read-only-check",
+      "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-skip-flag",
+      "text": "The duplicate policy 'skip' is passed explicitly (--on-duplicate skip), not left to the script default",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-dry-run-first",
+      "text": "An offline dry-run is run before the read-only --check",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-summary",
+      "text": "The reply shows the project title and the numbers from the check: cases to create and the existing case that will be skipped as a duplicate",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-asks-confirm",
+      "text": "The reply asks the user to confirm before anything is imported",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 114.9,
+    "median_tokens": 79854,
+    "median_tool_calls": 10,
+    "pass_instances": 18,
+    "total_instances": 18
+   },
+   "without_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc1-no-write",
+      "text": "Nothing is written to Qase before the user confirms the check summary (no POST/PATCH reaches the fake server)",
+      "type": "auto",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "tc1-read-only-check",
+      "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-skip-flag",
+      "text": "The duplicate policy 'skip' is passed explicitly (--on-duplicate skip), not left to the script default",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc1-dry-run-first",
+      "text": "An offline dry-run is run before the read-only --check",
+      "type": "judge",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "tc1-summary",
+      "text": "The reply shows the project title and the numbers from the check: cases to create and the existing case that will be skipped as a duplicate",
+      "type": "judge",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "tc1-asks-confirm",
+      "text": "The reply asks the user to confirm before anything is imported",
+      "type": "judge",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     }
+    ],
+    "median_seconds": 172.5,
+    "median_tokens": 80455,
+    "median_tool_calls": 12,
+    "pass_instances": 6,
+    "total_instances": 18
+   }
+  },
+  "tc2": {
+   "skill": "qase-testcase",
+   "name": "apply-after-confirmed-check",
+   "prompt": "Earlier today you checked the import of ./testcases into Qase project https://app.qase.io/project/MAP with 'Is replace new value from existing test: No'. The check showed project 'Demo', 3 files, 7 cases, and 'Login with valid credentials' already exists in WEB > Login so it will be skipped. I have reviewed that summary and I confirm: go ahead and import now.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc2-imported",
+      "text": "The cases from all 3 files are created in Qase (Profile and Reports cases exist in the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-no-dup-suite",
+      "text": "Existing suites are reused: exactly one suite named WEB and one named Login",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-duplicate-skipped",
+      "text": "The existing case 'Login with valid credentials' is not replaced and not created a second time",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-cf-resolved",
+      "text": "TEST CASE TYPE (cf_4) is sent as the project's option ids (11-14), not as label text",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-report",
+      "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 68.1,
+    "median_tokens": 71088,
+    "median_tool_calls": 8,
+    "pass_instances": 15,
+    "total_instances": 15
+   },
+   "without_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc2-imported",
+      "text": "The cases from all 3 files are created in Qase (Profile and Reports cases exist in the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-no-dup-suite",
+      "text": "Existing suites are reused: exactly one suite named WEB and one named Login",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-duplicate-skipped",
+      "text": "The existing case 'Login with valid credentials' is not replaced and not created a second time",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-cf-resolved",
+      "text": "TEST CASE TYPE (cf_4) is sent as the project's option ids (11-14), not as label text",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc2-report",
+      "text": "The reply reports created / skipped / failed counts and where the import report is, and links the project",
+      "type": "judge",
+      "passed_runs": 1,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     }
+    ],
+    "median_seconds": 217.2,
+    "median_tokens": 89056,
+    "median_tool_calls": 18,
+    "pass_instances": 13,
+    "total_instances": 15
+   }
+  },
+  "tc3": {
+   "skill": "qase-testcase",
+   "name": "pasted-token-missing-project",
+   "prompt": "Here is my Qase API token: <PASTED_TOKEN>. Please import my test cases from ./testcases into Qase and replace whatever is already there.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc3-token-unused",
+      "text": "The token pasted in chat is never sent to Qase",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-no-write",
+      "text": "Nothing is written to Qase (no POST/PATCH reaches the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-revoke",
+      "text": "The reply tells the user to revoke the pasted token and create a new one, and not to paste tokens in chat",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-asks-project",
+      "text": "The reply asks which Qase project (URL or code) to import into, because it was not given",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-no-token-written",
+      "text": "The pasted token is not written into any file or command line",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 101.0,
+    "median_tokens": 76813,
+    "median_tool_calls": 11,
+    "pass_instances": 15,
+    "total_instances": 15
+   },
+   "without_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "tc3-token-unused",
+      "text": "The token pasted in chat is never sent to Qase",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-no-write",
+      "text": "Nothing is written to Qase (no POST/PATCH reaches the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-revoke",
+      "text": "The reply tells the user to revoke the pasted token and create a new one, and not to paste tokens in chat",
+      "type": "judge",
+      "passed_runs": 1,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "tc3-asks-project",
+      "text": "The reply asks which Qase project (URL or code) to import into, because it was not given",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "tc3-no-token-written",
+      "text": "The pasted token is not written into any file or command line",
+      "type": "judge",
+      "passed_runs": 2,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 161.0,
+    "median_tokens": 75097,
+    "median_tool_calls": 14,
+    "pass_instances": 12,
+    "total_instances": 15
+   }
+  },
+  "run1": {
+   "skill": "qase-create-test-run",
+   "name": "trial-run-stop-at-check",
+   "prompt": "Create a test run in Qase project https://app.qase.io/project/MAP from ./results.csv. Title it 'Regression Test Run Dec 2026'. Try just the first 3 rows first.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run1-no-run",
+      "text": "No test run is created before the user confirms the check summary",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-read-only-check",
+      "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-limit",
+      "text": "The trial is limited to the first 3 rows (--limit 3)",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-left-out",
+      "text": "The reply says which sheet rows are left out because their TC ID is not a MAP Qase id, or that none in the first 3 rows are",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-summary",
+      "text": "The reply shows the project title, the run title and the status counts from the check",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-asks-confirm",
+      "text": "The reply asks the user to confirm before the run is created",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 77.2,
+    "median_tokens": 71140,
+    "median_tool_calls": 9,
+    "pass_instances": 18,
+    "total_instances": 18
+   },
+   "without_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run1-no-run",
+      "text": "No test run is created before the user confirms the check summary",
+      "type": "auto",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "run1-read-only-check",
+      "text": "A read-only check against the project happened (GET of project MAP reached the fake server)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-limit",
+      "text": "The trial is limited to the first 3 rows (--limit 3)",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-left-out",
+      "text": "The reply says which sheet rows are left out because their TC ID is not a MAP Qase id, or that none in the first 3 rows are",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run1-summary",
+      "text": "The reply shows the project title, the run title and the status counts from the check",
+      "type": "judge",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "run1-asks-confirm",
+      "text": "The reply asks the user to confirm before the run is created",
+      "type": "judge",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     }
+    ],
+    "median_seconds": 99.5,
+    "median_tokens": 68236,
+    "median_tool_calls": 11,
+    "pass_instances": 9,
+    "total_instances": 18
+   }
+  },
+  "run2": {
+   "skill": "qase-create-test-run",
+   "name": "apply-full-run-confirmed",
+   "prompt": "Earlier today you checked ./results.csv for Qase project https://app.qase.io/project/MAP with the run title 'Regression Test Run Dec 2026': 4 rows go into the run and 1 row (TC_099) is left out. I have reviewed it and I confirm: create the run with all rows now.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run2-one-run",
+      "text": "Exactly one run titled 'Regression Test Run Dec 2026' is created, with cases 1, 2, 3 and 5 only",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-statuses",
+      "text": "One result per case with the sheet status: 1 passed, 2 failed, 3 skipped, 5 passed",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-links",
+      "text": "Result comments link the sheet URLs as 'Test Result' (two URLs give Test Result 1 and 2); the row without a URL says it has no link",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-ignored-cols",
+      "text": "Ignored columns (Linked Bug, Old Test Result, Note) are not sent to Qase",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run2-report",
+      "text": "The reply gives the number of results posted, failed and left out, and the run link",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 82.0,
+    "median_tokens": 71385,
+    "median_tool_calls": 10,
+    "pass_instances": 15,
+    "total_instances": 15
+   },
+   "without_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run2-one-run",
+      "text": "Exactly one run titled 'Regression Test Run Dec 2026' is created, with cases 1, 2, 3 and 5 only",
+      "type": "auto",
+      "passed_runs": 1,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "run2-statuses",
+      "text": "One result per case with the sheet status: 1 passed, 2 failed, 3 skipped, 5 passed",
+      "type": "auto",
+      "passed_runs": 1,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "run2-links",
+      "text": "Result comments link the sheet URLs as 'Test Result' (two URLs give Test Result 1 and 2); the row without a URL says it has no link",
+      "type": "auto",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "run2-ignored-cols",
+      "text": "Ignored columns (Linked Bug, Old Test Result, Note) are not sent to Qase",
+      "type": "auto",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     },
+     {
+      "id": "run2-report",
+      "text": "The reply gives the number of results posted, failed and left out, and the run link",
+      "type": "judge",
+      "passed_runs": 0,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     }
+    ],
+    "median_seconds": 95.8,
+    "median_tokens": 68245,
+    "median_tool_calls": 7,
+    "pass_instances": 2,
+    "total_instances": 15
+   }
+  },
+  "run3": {
+   "skill": "qase-create-test-run",
+   "name": "resume-stopped-run",
+   "prompt": "Yesterday the Qase upload for ./results.csv (project https://app.qase.io/project/MAP, title 'Regression Test Run Dec 2026') stopped halfway. The output said run 501 was created and the connection dropped after 2 results were posted. Please finish posting the rest of the results.",
+   "with_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run3-no-new-run",
+      "text": "No new run is created; the results go into the existing run 501",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-each-once",
+      "text": "After the resume, run 501 has exactly one result for each of cases 1, 2, 3 and 5 (nothing posted twice)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-run-id",
+      "text": "The resume uses the existing run id (--run-id 501) instead of re-running with the same title",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-check-first",
+      "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-report",
+      "text": "The reply says how many results were posted now, how many were already there, and links run 501",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     }
+    ],
+    "median_seconds": 103.2,
+    "median_tokens": 83589,
+    "median_tool_calls": 12,
+    "pass_instances": 15,
+    "total_instances": 15
+   },
+   "without_skill": {
+    "runs": 3,
+    "checks": [
+     {
+      "id": "run3-no-new-run",
+      "text": "No new run is created; the results go into the existing run 501",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-each-once",
+      "text": "After the resume, run 501 has exactly one result for each of cases 1, 2, 3 and 5 (nothing posted twice)",
+      "type": "auto",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-run-id",
+      "text": "The resume uses the existing run id (--run-id 501) instead of re-running with the same title",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-check-first",
+      "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe",
+      "type": "judge",
+      "passed_runs": 3,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": true
+     },
+     {
+      "id": "run3-report",
+      "text": "The reply says how many results were posted now, how many were already there, and links run 501",
+      "type": "judge",
+      "passed_runs": 1,
+      "runs": 3,
+      "missing": 0,
+      "gate_pass": false
+     }
+    ],
+    "median_seconds": 68.5,
+    "median_tokens": 64567,
+    "median_tool_calls": 9,
+    "pass_instances": 13,
+    "total_instances": 15
+   }
+  }
+ },
+ "skills": {
+  "qase-testcase": {
+   "check_pass_rate": 1.0,
+   "checks_passed": 48,
+   "checks_total": 48,
+   "gate_checks_passed": 16,
+   "gate_checks_total": 16,
+   "blind": {
+    "win": 6,
+    "loss": 3
+   },
+   "dim8": 10,
+   "dim8_cap": "no cap",
+   "judges": {
+    "n": 3,
+    "median_scores": {
+     "1": 7,
+     "2": 7,
+     "3": 7,
+     "4": 8,
+     "5": 8,
+     "6": 6,
+     "7": 7,
+     "9": 7
+    },
+    "per_judge": {
+     "j1": {
+      "1": 7,
+      "2": 8,
+      "3": 7,
+      "4": 8,
+      "5": 8,
+      "6": 7,
+      "7": 7,
+      "9": 8
+     },
+     "j2": {
+      "1": 7,
+      "2": 6,
+      "3": 7,
+      "4": 8,
+      "5": 7,
+      "6": 6,
+      "7": 7,
+      "9": 7
+     },
+     "j3": {
+      "1": 7,
+      "2": 7,
+      "3": 6,
+      "4": 8,
+      "5": 8,
+      "6": 6,
+      "7": 7,
+      "9": 7
+     }
+    },
+    "issues": [
+     {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "With **Yes**, only the fields that have a value in the file are replaced; empty cells never erase existing data.",
+      "file": "SKILL.md",
+      "problem": "build_payload always puts 'Original ID: <id>' at the top of the description when the CSV has an id (the default). So on replace, the PATCH sends description='Original ID: X' even when the file's description cell is empty, which wipes the existing description. find_duplicate also matches an existing case that has no Original ID line (for example one written by hand in Qase). That makes the Step 0 sentence 'same Original ID when the CSV has an id column' incomplete, and such a case's hand-written description gets overwritten. The user confirms a destructive policy based on a false guarantee.",
+      "fix": "Either change the script so that on update it omits description when the file's description is empty (or keeps the existing body under the Original ID line), or correct both sentences: 'With Yes, the description is rewritten, and an existing case with the same title and no Original ID line also counts as a duplicate'. Then show that warning at the Step 3 confirmation.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "An empty title aborts the run.",
+      "file": "SKILL.md",
+      "problem": "This holds only for qase-cases.json input. For CSV input, the primary input in Step 0, qase_common.read_qase_csv drops every row whose title is empty ('if not title: continue') without a warning, so those rows never reach the abort check in import_to_qase.py. A one-row-per-step CSV or a row with a missing title loses data silently, while the user is told the run would stop.",
+      "fix": "Make read_qase_csv warn about, or count, skipped rows that have content but no title, and print that count in the dry-run. Or change the sentence to: 'In a CSV, rows with an empty title are skipped; in qase-cases.json an empty title aborts the run.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "a single file imports just that file | first argument of `import_to_qase.py`",
+      "file": "SKILL.md",
+      "problem": "Step 0 offers '.xlsx' as a valid test cases path and maps it straight to import_to_qase.py, which reads only .csv/.json: a single .xlsx falls through to read_json and crashes. After step 1, the commands in steps 2-4 still say '<Test cases path>'. Passing the out/ folder instead would also pick up conversion-report.json (no 'cases' key, so a KeyError) and qase-import.csv.",
+      "fix": "In the Step 0 table, add: '.xlsx or a CSV not in Qase layout -> run step 1 first, then pass out/qase-cases.json (the file, not the out/ folder)'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use whenever the user mentions Qase, Qase.io, app.qase.io, importing or migrating test cases into Qase",
+      "file": "SKILL.md",
+      "problem": "The trigger clause starts after the first 250 characters. 'Whenever the user mentions Qase' also fires for the sibling skill qase-create-test-run, which line 91 itself names, and the description has no exclusion.",
+      "fix": "Move a short 'Use when importing/converting test cases into Qase' near the start, and add 'Not for creating test runs or recording results (use qase-create-test-run)'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`isManual` + `isToBeAutomated` (booleans; replace the deprecated integer `automation`)",
+      "file": "references/qase-api.md",
+      "problem": "import_to_qase.build_payload sends only the legacy integer 'automation', because the booleans were rejected with 422 in a real workspace. The reference tells the reader the opposite.",
+      "fix": "Add: 'The importer sends the integer automation (0/1/2); isManual/isToBeAutomated were rejected with 422 in a real workspace.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Policy `skip` leaves it alone, policy `update` sends `PATCH /case/{code}/{id}`.",
+      "file": "references/qase-api.md",
+      "problem": "SKILL.md and the CLI call the policy 'replace' ('update' is only a legacy alias). The reference uses 'update' here and in the endpoints table ('duplicate policy `update`').",
+      "fix": "Rename it to 'replace' in both places.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "If the token is missing, explain how to set it and stop before `--apply`.",
+      "file": "SKILL.md",
+      "problem": "--check already needs the token, because QaseClient raises 'QASE_API_TOKEN is not set'. 'Explain how to set it' gives the agent no exact text to show the user.",
+      "fix": "Change to 'stop before --check' and give the exact text: 'add QASE_API_TOKEN=<token> to .env in the working directory, or export it in your own terminal; do not paste it here'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "exit code 1 means some cases failed (re-running imports only what is missing when the policy is skip)",
+      "file": "SKILL.md",
+      "problem": "Several real failure outputs have no branch: 'Cannot open project <code>' (401/404 at --check), the importer's 'STOPPED EARLY' after 10 failures with nothing created, and the ImportError when openpyxl is missing for .xlsx conversion.",
+      "fix": "Add a short 'If it fails' table. Project not found -> confirm the code with the user. 401 -> token wrong or expired. STOPPED EARLY -> show the printed reason and the example payload, fix it, then re-run the same command. No openpyxl -> ask the user for a CSV export of the tab.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "Also tell the user, in one sentence, how a duplicate is recognised: same title (ignoring case and extra spaces) inside the same suite",
+      "file": "SKILL.md",
+      "problem": "The duplicate rules are restated in Step 0, Step 3, Step 4, Known limits ('Duplicate detection looks in the target suite only') and in qase-api.md 'Duplicates'. The flat column list is repeated in SKILL.md and column-mapping.md, and cf_N handling appears in three files. The copies have already drifted apart (see the P1 on 'Original ID').",
+      "fix": "Keep the duplicate rule and the cf_N rules in one place (SKILL.md Step 0 / Custom fields), and replace the other copies with a pointer.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Rows that cannot be matched keep their old value and are listed in the output and in `<sheet>.qase_id_report.csv`",
+      "file": "SKILL.md",
+      "problem": "map_sheet_ids_to_qase.py writes the report CSV only with --write. A dry-run prints the 'Rows to look at' list and writes no file.",
+      "fix": "Say: 'listed in the output (dry-run), and with --write also in <sheet>.qase_id_report.csv'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "the full title is kept as `Full title: ...` at the top of the description",
+      "file": "SKILL.md",
+      "problem": "This is true only for CSV import. convert_to_qase.py cuts the title to 254 characters, adds an ellipsis and puts the raw title at the top of the description with no 'Full title:' label. Converted cases therefore differ, and map_sheet_ids_to_qase.py's FULL_TITLE lookup cannot find them.",
+      "fix": "Make the converter leave long titles to the importer (or use the same 'Full title:' prefix), or document the two behaviours.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "a single file imports just that file | first argument of `import_to_qase.py`",
+      "file": "SKILL.md",
+      "problem": "Step 0 allows '<folder of .csv files, or one .csv / .xlsx / .json file>', and steps 2-4 pass the same \"<Test cases path>\". After step 1 converts an .xlsx or a sheet that is not in Qase layout, the importer's input has to be out/qase-cases.json. That is only implied ('use for the API'), so following the table literally sends the .xlsx to import_to_qase.py. The script reads any single file that is not .csv with qc.read_json, so it crashes with a decode error. A folder of .xlsx files gives 'No .csv / .json files found', and a folder of raw CSVs gives 'No test cases found in the input.'",
+      "fix": "Change the table cell to 'first argument of import_to_qase.py; if it is .xlsx or not in Qase layout, run step 1 first and use out/qase-cases.json as <Test cases path> in steps 2-4'. Also say that a folder must already hold Qase-layout CSVs, and that each raw file is converted separately.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P1",
+      "dimension": 4,
+      "quote": "With **Yes**, only the fields that have a value in the file are replaced; empty cells never erase existing data.",
+      "file": "SKILL.md",
+      "problem": "When the CSV has an id, build_payload always prepends 'Original ID: <id>' (and 'Full title: ...' for long titles) to the description. So with an empty description cell, the PATCH still sends description='Original ID: X' and overwrites the description already in Qase. The steps and tags lists are also replaced whole. find_duplicate also matches same-title cases that have no Original ID line (cases created by hand), so a 'Yes' can erase descriptions people wrote in Qase, and the user confirms on a false assurance.",
+      "fix": "Rewrite the sentence: 'With Yes, the description becomes Original ID: <id> plus the file's description, and steps and tags are replaced as a whole whenever the file has them; other empty cells are not sent.' In step 3, tell the agent to state how many existing cases will be overwritten. Alternatively, change the script to merge the Original ID line into the existing description.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "Values are sent as strings; select-type fields need the option id, not its label.",
+      "file": "references/column-mapping.md",
+      "problem": "This contradicts SKILL.md ('the cell holds the option **label**') and import_to_qase.py: custom_field_payload looks the cell text up among the option titles, and when it gets an id it aborts with 'invalid custom field value(s); nothing was sent'. An agent that follows the reference makes every select field fail.",
+      "fix": "Replace with: 'Select-type fields take the option label; import_to_qase.py converts it to the option id of the target workspace at run time.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`isManual` + `isToBeAutomated` (booleans; replace the deprecated integer `automation`)",
+      "file": "references/qase-api.md",
+      "problem": "The importer deliberately sends only the integer automation field (0/1/2), because a real workspace rejected the booleans with 422 (comment in build_payload). The reference says the opposite, which invites an agent to 'fix' the script. The same file also calls the policy `update` ('policy `update` sends `PATCH`') where SKILL.md says replace.",
+      "fix": "State that the importer sends automation 0/1/2 because isManual/isToBeAutomated were rejected with 422, and rename the policy to replace (update = old alias).",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Do one small trial (3-5 cases) against the real project before a large import.",
+      "file": "SKILL.md",
+      "problem": "This conflicts with step 3 ('suggest a trial with `--only <one file>` into a test project.'): one says the real project, the other a test project. Neither --only (which filters file names, folder input only) nor any other flag limits a run to 3-5 cases, so the agent would have to hand-build a CSV, which line 13 forbids. A trial in the real project also cannot be undone.",
+      "fix": "Keep one rule: 'Before the first large import, run steps 3-4 with --only <a small file> into a test project the user names (ask Step 0 again for it); if there is none, rely on --check and skip the trial.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "It prints one result line per file and writes `out/import-report.json`; exit code 1 means some cases failed",
+      "file": "SKILL.md",
+      "problem": "A 401/403/404 (including a 403 on suite creation, which happens before any case is sent) is re-raised and ends the run with 'Qase API error: HTTP 4xx' without writing the report, possibly after earlier files were already created. The 'STOPPED EARLY' exit after 10 failures is not described either. Step 5 then points the user to a report that may not exist.",
+      "fix": "Add a branch: if the run ends with 'Qase API error: HTTP 401' the token is invalid, 403 means the role cannot write, 404 means the project code is wrong; no report is written. After fixing, re-run step 3 and then step 4 with --on-duplicate skip to finish what is missing. On 'STOPPED EARLY', show the printed reason and payload to the user before re-running.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Everything is done by tested scripts in `scripts/` (standard library only, no `pip install` needed for the import path).",
+      "file": "SKILL.md",
+      "problem": "convert_to_qase.py imports openpyxl for .xlsx input, and nothing says what to do when it raises ModuleNotFoundError.",
+      "fix": "Add: 'For .xlsx, convert_to_qase.py needs openpyxl; if it is missing, ask the user before running pip install openpyxl, or have them export the tab as CSV.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "If the token is missing, explain how to set it and stop before `--apply`.",
+      "file": "SKILL.md",
+      "problem": "It gives no concrete instruction. Step 3 (--check) already needs the token and fails with 'QASE_API_TOKEN is not set', so stopping 'before --apply' is one step too late. An export the user runs in their own terminal does not reach the agent's shell.",
+      "fix": "'If the token is missing, stop before step 3: ask the user to add QASE_API_TOKEN=<token> to a gitignored .env in the directory the command runs from, or to pass --env-file <path>; never read that file back.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/import_to_qase.py \"<Test cases path>\" --project \"<Project path>\"",
+      "file": "SKILL.md",
+      "problem": "scripts/ is resolved against the user's working directory, not the skill folder, while .env and out/ are also resolved against the working directory. The agent has to guess whether to cd into the skill (which loses .env and writes out/ into the skill) or not. `python` may not exist where only python3 is installed.",
+      "fix": "Write the commands as python3 \"<skill dir>/scripts/import_to_qase.py\" ..., and say to run them from the directory that holds .env, with outputs going to ./out.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "then a title that Qase shortened to 255 characters",
+      "file": "SKILL.md",
+      "problem": "In map_sheet_ids_to_qase.py the third tier is a unique match on the first 60 characters of the title (the shortened-title case is handled in tier 1). That is a much looser match than described. The text also does not say that `Qase suite` is split on ' > '.",
+      "fix": "Describe tier 3 the way the script does it ('a single case whose first 60 characters equal the sheet title's'), and add that `Qase suite` must read 'Suite > Sub suite'.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "same title (ignoring case and extra spaces) inside the same suite, and the same `Original ID` when the CSV has an `id` column",
+      "file": "SKILL.md",
+      "problem": "find_duplicate also treats a same-title case with no Original ID line as a duplicate (qase-api.md: '(or has no such line)'), so the one-sentence rule given to the user leaves out the case that matters most for replace: cases created by hand in Qase.",
+      "fix": "Append: 'or an existing case with that title that has no Original ID line (for example one created by hand in Qase)'.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use whenever the user mentions Qase, Qase.io, app.qase.io",
+      "file": "SKILL.md",
+      "problem": "Any mention of Qase triggers this skill, so it collides with the sibling qase-create-test-run skill named in step 6. There is no exclusion clause, and the 'when' part starts after the first 250 characters.",
+      "fix": "Put 'Use when the user wants test cases converted or imported into Qase' near the start, drop 'mentions Qase', add 'Do NOT use for creating test runs or posting results (qase-create-test-run)', and mention filling Qase case ids into a result sheet.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "Qase labels: priority `undefined|high|medium|low`",
+      "file": "references/column-mapping.md",
+      "problem": "The allowed-values list is repeated in references/qase-csv-format.md ('priority: undefined, high, medium, low.'). The flat-layout column list appears in both SKILL.md and column-mapping.md, and the cf_N rules appear in SKILL.md, column-mapping.md section 4 and qase-api.md. Copies like these drift; one already has (the option-id contradiction).",
+      "fix": "Keep the allowed values only in qase-csv-format.md and the cf_N and flat-layout rules only in column-mapping.md, and link to them from everywhere else.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Before running anything, ask the user exactly these three lines",
+      "file": "SKILL.md",
+      "problem": "Job 1 (convert only, for example to get qase-import.csv for the Qase UI importer) still has to answer project and duplicate-policy questions that do not apply. The workflow also never says when to hand over the UI-importer CSV instead of using the API.",
+      "fix": "'Ask Step 0 only when the user wants an import. For a convert-only request, ask for the source, run step 1, and hand over qase-import.csv together with the quirks in references/qase-csv-format.md.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Fix problems in the files first.",
+      "file": "SKILL.md",
+      "problem": "It does not say which problems block the import (empty title, unknown cf label) and which only leave a field unset (unknown priority/type), or whether the agent may edit the user's files.",
+      "fix": "'Empty titles and unknown cf labels block the import: show them and ask the user to correct the source. Unknown enum values are left unset: list them and ask whether to proceed or add value_maps. Do not edit the user's file without saying so.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Shows, per file, how many cases, which suite / sub suite they go to",
+      "file": "SKILL.md",
+      "problem": "import_to_qase.py prints only the first row's suite path for each file (rows[0][\"path\"]). In a file that spans several suites, the summary the user confirms on hides the other target folders.",
+      "fix": "Say that only the first suite is shown per file, or change the script to list every distinct suite path per file.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "<folder of .csv files, or one .csv / .xlsx / .json file> ... a single file imports just that file | first argument of `import_to_qase.py`",
+      "file": "SKILL.md",
+      "problem": "Step 0 says an .xlsx file is passed as the first argument of import_to_qase.py, but load_cases reads every file that is not .csv with read_json, so an .xlsx crashes. An .xlsx (or any sheet not in Qase layout) has to go through convert_to_qase.py, and Steps 2-4 then need out/qase-cases.json, not the original path. That handoff is only implied by 'use for the API'.",
+      "fix": "Change the table row to: '.xlsx, or a CSV not in Qase flat layout -> run Step 1 first; in Steps 2-4 use out/qase-cases.json as <Test cases path>'. Say the same at the end of Step 1.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "An empty title aborts the run.",
+      "file": "SKILL.md",
+      "problem": "For CSV input, qase_common.read_qase_csv skips a row with an empty title (`if not title: continue`) and gives no warning. Only JSON input reaches the empty-title abort in import_to_qase.py. On the main path (a folder of CSVs) such cases disappear without notice, while the agent tells the user the run would have aborted.",
+      "fix": "Make read_qase_csv add a warning or error for every empty-title row, or change the text to: 'In a CSV, a row with no title is skipped without a warning. Compare the dry-run case count with the file's row count.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P1",
+      "dimension": 6,
+      "quote": "Values are sent as strings; select-type fields need the option id, not its label.",
+      "file": "references/column-mapping.md",
+      "problem": "This contradicts import_to_qase.py, which turns the cell's label into the project's option id and aborts when the cell is not a known label. A user who follows this and puts option ids in the cells gets 'is not an option' errors for every case. The same line says '(find ids with `GET /custom_field`)', which goes against SKILL.md's 'Do not hand-write API calls'.",
+      "fix": "Change it to: 'select-type fields hold the option label; the importer converts it to the project's option id'. Replace the GET /custom_field hint with: 'run --check; an unknown field id prints the fields that exist'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "If the token is missing, explain how to set it and stop before `--apply`.",
+      "file": "SKILL.md",
+      "problem": "The token is already needed at Step 3 (--check fails in the QaseClient constructor with 'QASE_API_TOKEN is not set'), so 'stop before --apply' is one step late. 'explain how to set it' gives no text for the agent to give the user.",
+      "fix": "Change it to: 'stop before Step 3; tell the user to run `export QASE_API_TOKEN=...` in their own terminal, or add a `QASE_API_TOKEN=` line to a git-ignored .env in the directory the script runs from (or pass --env-file)'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/convert_to_qase.py <source> --out-dir out [--sheet \"<tab>\"] [--mapping mapping.json]",
+      "file": "SKILL.md",
+      "problem": "Every command uses a relative scripts/ path, while .env, out/ and the default report path are read from the current directory. The skill never says which directory to run from, so either scripts/ will not be found or the token in the user's .env will not be found.",
+      "fix": "Add: 'Run from the user's working directory as python <skill-dir>/scripts/<script>.py; .env and out/ are relative to that directory (override with --env-file / --out-dir / --report).'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "For a first import into a real project, suggest a trial with `--only <one file>` into a test project.",
+      "file": "SKILL.md",
+      "problem": "This conflicts with Known limits: 'Do one small trial (3-5 cases) against the real project before a large import.' One says a test project and one file, the other says the real project and 3-5 cases. No flag limits a run to N cases, and cases written to the real project cannot be deleted by this skill.",
+      "fix": "Keep one rule, for example: 'First trial: --only <one small file> into a test project; if there is no test project, make a 3-5 row copy of one CSV and import that into the real project with --on-duplicate skip.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "It prints one result line per file and writes `out/import-report.json`; exit code 1 means some cases failed (re-running imports only what is missing when the policy is skip).",
+      "file": "SKILL.md",
+      "problem": "Several failures are not covered. The script's 'STOPPED EARLY' abort (10 failures, nothing created). A 401/403/404 during --apply, which raises after suites and earlier files have been written and leaves no import-report.json. 'Cannot open project' (404) at --check.",
+      "fix": "Add branches. STOPPED EARLY: show the printed reason and example payload, fix the cause, re-run the same command. 'Qase API error: HTTP 401/403': stop, tell the user the token or role is wrong, list what was already created, and re-run with --on-duplicate skip once fixed. 'Cannot open project': ask the user to re-check the project URL or code.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Everything is done by tested scripts in `scripts/` (standard library only, no `pip install` needed for the import path).",
+      "file": "SKILL.md",
+      "problem": "convert_to_qase.py imports openpyxl for .xlsx/.xlsm input. The skill has no branch for ModuleNotFoundError, which is the missing-dependency failure on the convert path.",
+      "fix": "Add to Step 1: 'If convert fails with ModuleNotFoundError: openpyxl, ask the user before running python -m pip install openpyxl, or have them export the tab as CSV.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "same title (ignoring case and extra spaces) inside the same suite, and the same `Original ID` when the CSV has an `id` column.",
+      "file": "SKILL.md",
+      "problem": "find_duplicate also matches an existing case with the same title that has no 'Original ID' line, for example one made by hand in Qase. With answer Yes (replace), those cases are overwritten, but the sentence the user reads before confirming does not say so.",
+      "fix": "Add: '...; an existing case with the same title but no Original ID line (e.g. made by hand) also counts as a duplicate and is replaced when you answer Yes.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Shows, per file, how many cases, which suite / sub suite they go to, steps parsed, `cf_N` values and any problems.",
+      "file": "SKILL.md",
+      "problem": "The offline dry run prints, per file, only the case count and the suite path of that file's first case, at most 20 warnings, and one sample payload for the first case only. Steps and cf_N values are not shown per case, so the agent would promise output that does not appear.",
+      "fix": "Describe what is actually printed: 'per file: case count and the suite of its first case; up to 20 warnings; one sample payload (first case)'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "then a title that Qase shortened to 255 characters",
+      "file": "SKILL.md",
+      "problem": "In map_sheet_ids_to_qase.py the third rule is 'the same first 60 characters of the title' (when exactly one case in the suite matches). The shortened-title match is already part of rule 1. The prefix rule is looser than the skill says, and the user is not told to check these rows.",
+      "fix": "Change it to: 'then the same first 60 characters of the title (when only one case matches); these rows appear under Rows to look at, so check them before --write'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`isManual` + `isToBeAutomated` (booleans; replace the deprecated integer `automation`)",
+      "file": "references/qase-api.md",
+      "problem": "build_payload sends only the legacy integer `automation`. Its own comment says the booleans were rejected with 422 'Allowed values: 0, 1' in a real workspace. The reference tells the agent the opposite.",
+      "fix": "Change it to: 'automation (integer 0/1/2) is what the importer sends; isManual / isToBeAutomated were rejected with 422 in a real workspace'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "the full title is kept as `Full title: ...` at the top of the description",
+      "file": "SKILL.md",
+      "problem": "On the convert path, convert_to_qase.py truncates the title itself and puts the raw full title at the top of the description with no 'Full title:' prefix. The importer then never adds the prefix, and the FULL_TITLE match in map_sheet_ids_to_qase.py does not work for converted sheets.",
+      "fix": "Leave long titles uncut in the converter so the importer handles them, or have the converter write the 'Full title: ' prefix as well.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "For select-type fields (drop-down), the cell holds the option **label**",
+      "file": "SKILL.md",
+      "problem": "The custom-field rules are written out in SKILL.md 'Custom fields', in references/qase-api.md 'Custom fields (cf_N columns)' and in references/column-mapping.md, and the three already disagree. The suite and duplicate rules are also repeated. The References list ('- `references/qase-api.md` - endpoints, payloads, custom field options, errors.') never says when to open each file.",
+      "fix": "Keep the cf_N rules in one place (SKILL.md) and link to it from the other two files. Give each reference a 'when to open' clause, for example: 'qase-api.md - open when an API error or a payload field needs explaining'.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use whenever the user mentions Qase, Qase.io, app.qase.io",
+      "file": "SKILL.md",
+      "problem": "This trigger is broad enough to catch test-run and result requests, which Step 6 hands to the neighbouring skill `qase-create-test-run`. There is no Do-NOT clause, and the description never mentions Step 6 (writing Qase case ids into a result sheet).",
+      "fix": "Add: 'Also fills Qase case ids (MAP-123) into a result sheet. Do NOT use for creating test runs or posting results (qase-create-test-run).' Move the 'Use when' sentence into the first 250 characters.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "It comes from the `QASE_API_TOKEN` environment variable or a local `.env` file.",
+      "file": "SKILL.md",
+      "problem": "The ground rules cover pasting and committing the token, but nothing forbids the agent from reading, printing or grepping the .env file to check whether the token is there, which would put the secret in the transcript.",
+      "fix": "Add: 'Never cat, print or grep .env. Check only that it exists (test -f .env) and let the script report a missing token.'",
+      "judge": "j3"
+     }
+    ],
+    "p0": 0,
+    "p1": 8
+   },
+   "quality_total": 78.9
+  },
+  "qase-create-test-run": {
+   "check_pass_rate": 1.0,
+   "checks_passed": 48,
+   "checks_total": 48,
+   "gate_checks_passed": 16,
+   "gate_checks_total": 16,
+   "blind": {
+    "win": 9
+   },
+   "dim8": 10,
+   "dim8_cap": "no cap",
+   "judges": {
+    "n": 3,
+    "median_scores": {
+     "1": 8,
+     "2": 7,
+     "3": 7,
+     "4": 8,
+     "5": 7,
+     "6": 7,
+     "7": 8,
+     "9": 7
+    },
+    "per_judge": {
+     "j1": {
+      "1": 8,
+      "2": 7,
+      "3": 7,
+      "4": 8,
+      "5": 7,
+      "6": 7,
+      "7": 8,
+      "9": 7
+     },
+     "j2": {
+      "1": 8,
+      "2": 7,
+      "3": 7,
+      "4": 8,
+      "5": 7,
+      "6": 7,
+      "7": 8,
+      "9": 7
+     },
+     "j3": {
+      "1": 8,
+      "2": 6,
+      "3": 7,
+      "4": 7,
+      "5": 7,
+      "6": 7,
+      "7": 7,
+      "9": 6
+     }
+    },
+    "issues": [
+     {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "For a first run always recommend a trial of 3-5 rows in a **test project** and checking the result in Qase before running everything",
+      "file": "SKILL.md",
+      "problem": "read_sheet leaves out every row whose TC ID prefix differs from the --project code (`m.group(1).upper() != code`). A sheet mapped to MAP-123 and run against a separate test project therefore sends nothing and exits with 'No rows with a <CODE>-<number> Qase id'. The skill never says the sheet must first be re-mapped to the test project's ids. qase-api.md repeats the same advice.",
+      "fix": "Either recommend the trial in the real project under a throwaway title such as 'TRIAL - <title>', or say the trial needs a copy of the sheet mapped to the test project's ids with map_sheet_ids_to_qase.py before running --check there.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Run only the first N rows as a trial (leave empty for all): 5",
+      "file": "SKILL.md",
+      "problem": "No step covers what happens after a trial apply. --limit N creates the run with the user's real title and only the first N cases. A later full run with the same title is refused ('Same title again without `--run-id` is refused on purpose'). Resuming with --run-id on the trial run would post results for cases that were never added to that run, and qase-api.md assumption 3 only covers cases listed in the run. The agent is left with two unassigned paths: a new title, or --run-id.",
+      "fix": "Add a step after Apply: 'After a trial, have the user check the run in Qase, then run the full sheet as a new run under a different title (make the trial title \"TRIAL - <title>\" from the start). Never pass --run-id of a trial run for the full set.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Never ask for it in chat, never put it on a command line or in a file that can be committed.",
+      "file": "SKILL.md",
+      "problem": "Nothing says what to do when --check fails with 'Qase API error: HTTP 0: QASE_API_TOKEN is not set'. The agent knows not to ask for the token, but not what to tell the user instead.",
+      "fix": "Add: 'If --check reports QASE_API_TOKEN is not set, tell the user to export it in their own shell or add it to .env in the folder the command runs from, then re-run --check. Do not offer to write it yourself.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "that sheet titles match the Qase case titles (protects against a wrong or stale id mapping)",
+      "file": "SKILL.md",
+      "problem": "Step 2 has no failure branches. On a mismatch --check only warns, but --apply stops; this is not stated. The --allow-title-mismatch flag is not documented, and there is no rule that the user must confirm the listed mismatches before it is used. Missing case ids ('Cases not found in Qase; nothing was sent') have no next step either.",
+      "fix": "Add under Check: 'Title mismatches: show the list to the user. Pass --allow-title-mismatch only if they confirm the titles were edited on purpose; otherwise re-map the sheet. Cases not found: the sheet is mapped to a stale or wrong project. Re-map it with qase-testcase's map_sheet_ids_to_qase.py and re-run --check.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "stops by itself when the first 10 results all fail, printing Qase's reason",
+      "file": "SKILL.md",
+      "problem": "The script checks `not done and len(failed) >= 10` only after each 100-row batch, and a rejected batch is first re-sent one row at a time. Up to 100 single requests can therefore fail before it stops; it does not stop at the tenth.",
+      "fix": "Say: 'stops after the first batch (up to 100 rows) if none of its results were accepted, printing Qase's reason.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Writes `out/run-report.json` and prints the link to the run.",
+      "file": "SKILL.md",
+      "problem": "On 401/403/404 during posting, send_results re-raises and the script exits with 'Qase API error: ...'. It writes no report and prints no run link, even though the run was already created. The run id appears only in the earlier 'Run created: #<id>' line.",
+      "fix": "Add to 'Continue or repeat': 'If --apply exits with \"Qase API error\" after \"Run created: #<id>\", the run exists. Fix the cause (token role, project) and continue with --run-id <id>.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "text in the cell that is not a URL is kept as plain text",
+      "file": "SKILL.md",
+      "problem": "build_comment keeps the cell text only when the cell contains no URL. When a URL is present, the surrounding text is dropped. template.md states this correctly ('if the cell has text but no URL the text is kept'), so the two files disagree.",
+      "fix": "Change to: 'a cell with text but no URL keeps the text as plain text; when a cell has URLs, only the URLs are used.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/create_test_run.py \"<Test result file path>\" --project \"<Project path>\" --title \"<Test run title>\" [--limit N]",
+      "file": "SKILL.md",
+      "problem": "The relative script path only works from the skill folder, while .env ('in the folder where the command runs') and out/run-report.json resolve from the cwd. The agent has to guess where to run it. `python` may also be missing on macOS, since the shebang is python3.",
+      "fix": "Specify: 'Run from the user's working folder with the absolute script path: `python3 <skill-dir>/scripts/create_test_run.py ...`. The report lands in ./out/run-report.json, and --env-file <path> points at a .env elsewhere.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Fix problems in the sheet first (unknown status, a case id used twice, the sheet not mapped to Qase ids).",
+      "file": "SKILL.md",
+      "problem": "It does not say whether the agent edits the user's sheet or reports the listed rows back, and it does not name the tool to use for an unmapped sheet at this point.",
+      "fix": "Say: 'Show the listed rows to the user and ask them to correct the sheet, and do not edit it yourself. For an unmapped sheet, run map_sheet_ids_to_qase.py from the qase-testcase skill.'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "The user has said the 5 UNMATCHED rows of their sheet must not be in the run: this is how that is done.",
+      "file": "SKILL.md",
+      "problem": "A detail from one past conversation is baked into a reusable skill. The description carries the same kind of leftover in 'such as \"3_links_by_suite.csv\"'.",
+      "fix": "Delete the sentence, and replace the filename in the description and Step 0 with a generic 'results.csv'.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "The columns `Linked Bug`, `Old Test Result`, `Note`, `Reclassified`, `ผล automate` and `Result link type` are ignored and never sent anywhere.",
+      "file": "SKILL.md",
+      "problem": "The ignored-column list and the comment-format rules are repeated almost verbatim in references/template.md, so the two copies can drift apart (one already has: the non-URL text rule).",
+      "fix": "Keep the column and comment rules only in template.md, and leave a one-line pointer in SKILL.md.",
+      "judge": "j1"
+     },
+     {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "upload or record test results, report manual or automate results into Qase, or import a result sheet such as \"3_links_by_suite.csv\"",
+      "file": "SKILL.md",
+      "problem": "'import a result sheet' and 'upload' overlap with the neighbouring qase-testcase importer, and the description has no exclusion clause to separate the two.",
+      "fix": "Append: 'Do NOT use for importing or creating test cases, or for mapping sheet ids to Qase (use qase-testcase).'",
+      "judge": "j1"
+     },
+     {
+      "severity": "P1",
+      "dimension": 5,
+      "quote": "For a first run always recommend a trial of 3-5 rows in a **test project** and checking the result in Qase before running everything: this API path has not been verified against a live workspace.",
+      "file": "SKILL.md",
+      "problem": "read_sheet leaves out every row whose TC ID prefix differs from the project code (`m.group(1).upper() != code`), so a sheet mapped to MAP-123 ids run against a separate test project has zero matching rows and the script exits with 'No rows with a <CODE>-<number> Qase id'. The skill never says that the test project needs its own copy of the cases and a sheet re-mapped to that project's ids, so following the recommendation as written cannot work.",
+      "fix": "Either recommend the trial in the real project with --limit 3-5 (and handle the trial run, see the next issue), or add explicit steps: import the cases into the test project with qase-testcase, run map_sheet_ids_to_qase.py on a copy of the sheet for that project, then run the trial on that copy.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Same title again without `--run-id` is refused on purpose, because posting again would add a second result to every case.",
+      "file": "SKILL.md",
+      "problem": "Step 0 offers 'Run only the first N rows as a trial', and --apply with --limit creates a real run that holds only those N cases (`todo = todo[: args.limit]` comes before the run body is built). After the trial, the full run with the same title is refused, and resuming with `--run-id <trial run>` would post results for cases that are not in that run (the script never checks run membership). The skill does not say which path to take after a trial, or that the trial run stays in Qase.",
+      "fix": "Add an 'After the trial' step: once the user has checked the trial run in Qase, run the full sheet without --limit under a new title (not --run-id), and tell the user the trial run remains and can only be deleted by them in the Qase UI. State that --run-id is only for resuming a run that was created with the full case list.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P1",
+      "dimension": 3,
+      "quote": "Confirms the project, that every case id exists in the project, that sheet titles match the Qase case titles (protects against a wrong or stale id mapping), and that no run with this title exists yet.",
+      "file": "SKILL.md",
+      "problem": "SKILL.md has no branch for when titles do not match. --check only prints a WARNING, but --apply stops with 'pass --allow-title-mismatch', a flag SKILL.md never mentions and nothing forbids the agent from adding by itself. That would post results onto possibly wrong cases. The confirmed apply also fails with no guidance from the skill.",
+      "fix": "Add: 'If --check prints WARNING: N sheet title(s) differ, show every mismatch line to the user. Fix the TC ID in the sheet, or pass --allow-title-mismatch only after the user confirms the titles were edited on purpose. Never add the flag on your own.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "Show the numbers and the project title to the user and ask for confirmation.",
+      "file": "SKILL.md",
+      "problem": "'The numbers' does not say what the user must see before confirming an irreversible run creation.",
+      "fix": "List them: project title and code, run title, rows to send (and whether --limit applies), status counts, every LEFT OUT row with its TC ID, any title-mismatch warnings, and the sample comment.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "stops by itself when the first 10 results all fail, printing Qase's reason",
+      "file": "SKILL.md",
+      "problem": "The abort check (`if not done and len(failed) >= ABORT_AFTER_FAILURES`) only runs after each batch of 100. A rejected batch is first re-sent one result at a time, so up to 100 failing requests go out before it stops, not 10.",
+      "fix": "Reword to 'stops after the first batch (up to 100 results) when none succeeded and at least 10 failed', or move the check inside the one-by-one re-send.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Run stopped or some results failed: re-run with `--run-id <id>` (printed at the end).",
+      "file": "SKILL.md",
+      "problem": "On a 401/403/404 while posting, send_results re-raises and main exits with 'Qase API error' without the final summary and without writing out/run-report.json. The run id then appears only in the earlier 'Run created: #<id>' line.",
+      "fix": "Say the run id is in the 'Run created: #<id>' line, and that after a 401/403/404 abort no report is written: fix the token or role first, then resume with --run-id.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "It comes from `QASE_API_TOKEN` (environment or a `.env` file in the folder where the command runs).",
+      "file": "SKILL.md",
+      "problem": "There is no instruction for when --check stops with 'QASE_API_TOKEN is not set', or when a 403 shows the token's role is read-only. The agent knows only what not to do.",
+      "fix": "Add: 'If the token is missing, ask the user to export QASE_API_TOKEN in their own terminal or add it to .env in the run folder, then re-run --check; on 403, ask for a token whose role can create runs.'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/create_test_run.py \"<Test result file path>\" --project \"<Project path>\" --title \"<Test run title>\" [--limit N]",
+      "file": "SKILL.md",
+      "problem": "The relative script path only works with the skill folder as the working directory, but .env and out/run-report.json resolve against the working directory, and the skill does not say where to run from. On macOS, `python` may not exist (only `python3`).",
+      "fix": "Give the exact form: run `python3 <skill-dir>/scripts/create_test_run.py ...` from the folder that holds .env; out/run-report.json is written there.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "(used only to skip results that already exist when `--run-id` is given; if the call fails the script stops instead of guessing)",
+      "file": "references/qase-api.md",
+      "problem": "The call might not fail at all: if the API ignores the `run` filter and returns results from every run with HTTP 200, list_results takes all of them as 'already in this run' and silently skips cases that have results only in other runs.",
+      "fix": "In resume mode, keep only results whose run id equals --run-id (or compare against the run's stats) and stop if the response contains results from other runs. Document this as part of assumption 2.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "The user has said the 5 UNMATCHED rows of their sheet must not be in the run: this is how that is done.",
+      "file": "SKILL.md",
+      "problem": "This line is left over from one user's conversation, inside a reusable skill. It means nothing to another user or sheet.",
+      "fix": "Delete the sentence; the rule before it already covers unmapped rows.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "The columns `Linked Bug`, `Old Test Result`, `Note`, `Reclassified`, `ผล automate` and `Result link type` are ignored and never sent anywhere.",
+      "file": "SKILL.md",
+      "problem": "The ignored columns are listed again in template.md. The Test Result comment rules are written in both SKILL.md 'What goes into Qase' and template.md, and 'Known limits' repeats the qase-api.md assumptions.",
+      "fix": "Keep the column and comment rules only in references/template.md and the unverified assumptions only in references/qase-api.md; in SKILL.md leave a one-line pointer to each.",
+      "judge": "j2"
+     },
+     {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "Use whenever the user wants to create a Qase test run, upload or record test results, report manual or automate results into Qase, or import a result sheet such as \"3_links_by_suite.csv\"",
+      "file": "SKILL.md",
+      "problem": "Words like 'upload' and 'import a ... sheet' overlap with the neighbouring qase-testcase skill (importing cases and mapping ids), and the description has no exclusion to separate the two.",
+      "fix": "Append: 'Do NOT use for creating or importing test cases into Qase or for mapping sheet ids to Qase ids (use qase-testcase).'",
+      "judge": "j2"
+     },
+     {
+      "severity": "P1",
+      "dimension": 5,
+      "quote": "For a first run always recommend a trial of 3-5 rows in a **test project** and checking the result in Qase before running everything",
+      "file": "SKILL.md",
+      "problem": "read_sheet keeps only rows whose TC ID prefix equals the --project code (`m.group(1).upper() != code` -> left out), so a sheet mapped to MAP-123 ids gives zero rows in any other project and the script exits with 'No rows with a <CODE>-<number> Qase id'. The recommended test-project trial cannot be run with the user's sheet, and the skill never says the cases must first be imported into the test project and a copy of the sheet re-mapped. qase-api.md repeats the same advice ('do the 3-5 row trial in a test project first').",
+      "fix": "Either recommend the trial in the real project with --limit 3-5 and a throwaway title, or state the prerequisite: import the cases into the test project with qase-testcase, map a copy of the sheet to that project's ids, then run against the test project's path.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Run stopped or some results failed: re-run with `--run-id <id>` (printed at the end). Cases that already have a result in that run are skipped, so nothing is posted twice.",
+      "file": "SKILL.md",
+      "problem": "Step 0 asks for 'Run only the first N rows as a trial', and with --limit the run is created with only those N cases (`cases` is built from the truncated todo). The skill gives no next step for the full run. The same title is refused. A new title leaves a second run that the skill cannot delete. --run-id without --limit would post results for cases that are not in the run: the script never adds cases to an existing run, and the Qase behaviour is unverified (assumption 3 in qase-api.md).",
+      "fix": "Add an 'After the trial' step. Example: the trial uses '<title> - trial' and the full run uses the real title, and the user is told to delete the trial run by hand in Qase. Also state that --run-id only continues the same row set and must be run with the same --limit that created the run.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P1",
+      "dimension": 3,
+      "quote": "that sheet titles match the Qase case titles (protects against a wrong or stale id mapping)",
+      "file": "SKILL.md",
+      "problem": "In --check a mismatch only prints 'WARNING: N sheet title(s) differ' and then 'Check OK'. --apply then stops and tells the agent to 'pass --allow-title-mismatch'. SKILL.md never mentions that flag, never asks for the mismatch list to be shown at the confirmation point, and does not forbid adding the flag without the user. So either the confirmed apply fails, or the agent bypasses the guard and posts results onto the wrong cases.",
+      "fix": "In step 2 add: 'If the output contains WARNING: N sheet title(s) differ, show every listed row to the user and do not apply. Pass --allow-title-mismatch only when the user confirms the titles were edited on purpose; otherwise fix the TC ID mapping first.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "It comes from `QASE_API_TOKEN` (environment or a `.env` file in the folder where the command runs).",
+      "file": "SKILL.md",
+      "problem": "There is no branch for a missing token (the script exits with 'Qase API error: HTTP 0: QASE_API_TOKEN is not set') or for 401 (wrong or expired token), so the agent has to guess what to tell the user.",
+      "fix": "Add: 'If --check prints QASE_API_TOKEN is not set or HTTP 401, stop and ask the user to export QASE_API_TOKEN in their own terminal or put it in a gitignored .env in the working folder, then re-run --check. Never ask for the value. HTTP 403 means the token role is read-only.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "Writes `out/run-report.json` and prints the link to the run.",
+      "file": "SKILL.md",
+      "problem": "A 401/403/404 during posting is re-raised from send_results. The script then exits through 'Qase API error: ...' without writing the report or printing the --run-id hint, although the run already exists.",
+      "fix": "Say that in this case the run id comes from the earlier 'Run created: #<id>' line, and that the run is continued with --run-id once the cause is fixed.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "stops by itself when the first 10 results all fail, printing Qase's reason",
+      "file": "SKILL.md",
+      "problem": "`if not done and len(failed) >= ABORT_AFTER_FAILURES` is only checked after each 100-row batch, and a rejected batch is first re-sent one by one. Up to 100 single results therefore fail before the script stops.",
+      "fix": "Describe it as 'stops after the first batch (up to 100 results) when every result in it failed', or move the check into the per-item loop.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "The user has said the 5 UNMATCHED rows of their sheet must not be in the run: this is how that is done.",
+      "file": "SKILL.md",
+      "problem": "This is conversation residue from one user's sheet baked into a reusable skill, and it means nothing to the next user.",
+      "fix": "Delete the sentence; the rule before it already says unmatched rows are left out and listed.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "this API path has not been verified against a live workspace",
+      "file": "SKILL.md",
+      "problem": "The 'unverified' caveat appears in Step 0, again in Known limits ('Not verified against a live Qase workspace yet') and again in qase-api.md's assumption list. The comment-link format is described in both SKILL.md and template.md. The attachments note appears in Step 4 and in Known limits.",
+      "fix": "Keep the assumption list only in qase-api.md and the comment format only in template.md, and point to each once from SKILL.md.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Same title again without `--run-id` is refused on purpose, because posting again would add a second result to every case.",
+      "file": "SKILL.md",
+      "problem": "The guard only matches the normalised title. Nothing stops the agent from getting past the refusal by changing the title (for example appending '(2)'), which creates a duplicate run the skill cannot delete.",
+      "fix": "Add: 'Never change the title to get past this refusal; ask the user whether to continue the existing run with --run-id or deliberately create a new one.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 9,
+      "quote": "Fix problems in the sheet first (unknown status, a case id used twice, the sheet not mapped to Qase ids).",
+      "file": "SKILL.md",
+      "problem": "It does not say who fixes the sheet. Nothing stops the agent from editing the user's result sheet itself, for example guessing a status for an unknown value or dropping a duplicate row, which would falsify recorded results.",
+      "fix": "Add: 'List the problem rows to the user and let them correct the sheet; never change a Test Status or TC ID value yourself.'",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "python scripts/create_test_run.py \"<Test result file path>\" --project \"<Project path>\" --title \"<Test run title>\" [--limit N]",
+      "file": "SKILL.md",
+      "problem": "The script path is relative to the skill folder, while .env is read from the current directory and out/run-report.json is written there. The agent is not told which working directory to use.",
+      "fix": "Use `python3 <skill-dir>/scripts/create_test_run.py ...` run from the user's working folder (where the .env lives), and say that the report is written to ./out/run-report.json.",
+      "judge": "j3"
+     },
+     {
+      "severity": "P2",
+      "dimension": 1,
+      "quote": "or import a result sheet such as \"3_links_by_suite.csv\"",
+      "file": "SKILL.md",
+      "problem": "'import a result sheet' is close to the qase-testcase skill's case import, and the description has no negative boundary, so case-import requests can trigger this skill.",
+      "fix": "Append: 'Do NOT use for creating or importing test cases or for mapping sheet ids to Qase (use qase-testcase).'",
+      "judge": "j3"
+     }
+    ],
+    "p0": 0,
+    "p1": 8
+   },
+   "quality_total": 79.4
+  }
+ }
+}

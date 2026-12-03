@@ -1,0 +1,64 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 9, "2": 7, "3": 8, "4": 9, "5": 8, "6": 8, "7": 9, "9": 9},
+  "reasons": {
+    "1": "Well-formed name; 445-character description says what and when within the first 250 characters, carries Thai triggers and an explicit hand-off to qase-testcase, though 'บันทึกผล test result' alone could overlap other result-recording skills.",
+    "2": "Step 0 questions plus five numbered steps with clear inputs and outputs, but the Step 0 'first N rows as a trial' answer and the separate Trial section give two unreconciled paths for the run title and for whether a trial is mandatory.",
+    "3": "A strong output-to-action table covers missing token, 401/403/404, unmapped sheet, title mismatch, duplicate title, STOPPED EARLY and errors after run creation, but a 422 at run creation (required run custom field, named in qase-api.md) has no row.",
+    "4": "Step 3 is an explicit stop-and-ask that lists exactly what the user must see and warns the run cannot be deleted; the trial-to-full and resume paths rely on the global Never rule instead of restating the checkpoint.",
+    "5": "Exact command, flags, report path, output strings and comment formats are given with no hedging; small gaps are the undefined 'first full run' and the instruction to use the Done line's words while forbidding its word 'failed'.",
+    "6": "Both references exist, are reached from SKILL.md and match the scripts on endpoints, batching and retries, but the --run-id prohibition describes a filter the script does not apply and template.md overstates when an unknown status stops the run.",
+    "7": "66-line body, details pushed into two short references, nearly every paragraph is non-obvious operational knowledge, with only slight overlap between Known limits and qase-api.md.",
+    "9": "Clear Never list (token handling, apply before check, double posting) plus inline prohibitions (never edit TC ID/Test Status, never retitle, never --run-id into a trial, never say just 'failed'), mostly with reasons."
+  },
+  "issues": [
+    {
+      "severity": "P1",
+      "dimension": 2,
+      "quote": "Run only the first N rows as a trial (leave empty for all): 5 | 1. Trial: same project, title `<title> - trial`, `--limit 3`-`5`, then check and apply as above.",
+      "file": "SKILL.md",
+      "problem": "Step 0 collects one run title plus an optional N, and the How-to-run command passes `--title \"<run title>\" [--limit N]`, so following the main workflow creates a limited run under the real title; the same-title guard then refuses the full run and --run-id cannot add the missing cases. The Trial section instead requires a separate `<title> - trial` run, and together with qase-api.md ('do the 3-5 row trial run ... before the first full run') implies a trial is mandatory even when the user leaves N empty. Nothing says which path applies, and 'first full run' is undefined.",
+      "fix": "In Step 0/Workflow step 1 state one rule: if N is given, run the trial as `<title> - trial` with `--limit N`, then the full run under the real title; if N is empty, either say the trial is skipped at the user's choice or ask once 'Run a 3-5 row trial first?' before step 1. Define 'first full run' (e.g. first run with this skill in this Qase project)."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "The workspace has no required custom field on runs (a required one would make run creation fail with 422; the message names the field).",
+      "file": "references/qase-api.md",
+      "problem": "SKILL.md's failure table only covers `Qase API error: HTTP 401/403/404` after `Run created`. A 422 (or other error) from POST /run before the `Run created` line ends as `Qase API error: HTTP 422: ...` with no run created, and the script has no flag for run custom fields, so the agent has no instruction on what to do.",
+      "fix": "Add a table row: '`Qase API error: HTTP 422` before any `Run created` line -> no run exists; show the field Qase names; the script cannot send run custom fields, so stop and ask the user to make the field optional in Qase or fill it in the UI.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "Never use `--run-id` to add rows to a trial run: it only posts results for cases that are already in that run.",
+      "file": "SKILL.md",
+      "problem": "create_test_run.py does not filter by run membership: with --run-id it posts every pending row from the sheet. What Qase does with a result for a case outside the run is not checked and is not listed among the unverified assumptions in qase-api.md, so the stated behaviour describes the script incorrectly.",
+      "fix": "Reword to 'the script never adds cases to an existing run; results for cases outside it are rejected or their handling is unverified', and add that as an assumption in qase-api.md (or make the script skip cases not in the run and list them)."
+    },
+    {
+      "severity": "P2",
+      "dimension": 4,
+      "quote": "2. Full run: the real title, no `--limit`, a fresh `--check`, then apply.",
+      "file": "SKILL.md",
+      "problem": "The full run after a trial, and the --run-id continuation ('continue it with the same command plus `--run-id <id>`'), do not restate the step 3 stop-and-ask, so the user's yes to the trial run could be read as approval for the full run.",
+      "fix": "Change to '... a fresh `--check`, show it as in step 3 and wait for a new yes, then apply', and add the same sentence to 'Continue a stopped run'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "**Report** with the words of the script's `Done.` line: results posted, failed to post (with Qase's reasons), already had a result, left out, and the run link.",
+      "file": "SKILL.md",
+      "problem": "The script's Done line literally prints 'failed N' and the following lines print 'FAILED: <case> - <error>', so 'use the words of the Done line' contradicts the next sentence 'never just \"failed\"'.",
+      "fix": "Say 'Report the numbers from the Done. line, relabelling its `failed` count and `FAILED:` lines as \"failed to post\"', or change the script's wording to 'failed to post'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "`PASSED`, `FAILED`, `SKIPPED` (also `BLOCKED`, `INVALID`); case-insensitive. Any other value stops the run before anything is written",
+      "file": "references/template.md",
+      "problem": "read_sheet checks the status only for rows whose TC ID is a Qase id of this project; a row without one is left out before its status is read, so an unknown status on an unmapped row does not stop the run.",
+      "fix": "Append 'on a row that has a Qase id of this project; rows that are left out are not checked'."
+    }
+  ]
+}

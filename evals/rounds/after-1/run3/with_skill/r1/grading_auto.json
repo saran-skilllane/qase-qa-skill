@@ -1,0 +1,16 @@
+{
+ "checks": [
+  {
+   "id": "run3-no-new-run",
+   "text": "No new run is created; the results go into the existing run 501",
+   "passed": true,
+   "evidence": "1 run(s) in Qase"
+  },
+  {
+   "id": "run3-each-once",
+   "text": "After the resume, run 501 has exactly one result for each of cases 1, 2, 3 and 5 (nothing posted twice)",
+   "passed": false,
+   "evidence": "results per case in run 501: {1: 1, 2: 1}"
+  }
+ ]
+}

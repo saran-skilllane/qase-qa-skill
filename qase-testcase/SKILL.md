@@ -1,134 +1,73 @@
 ---
 name: qase-testcase
-description: Convert QA test cases from Excel, CSV or a Google Sheet into Qase.io format and import them (a single CSV or a whole folder of CSVs) into a Qase project through the Qase REST API (app.qase.io, api.qase.io), with suites / sub suites, custom field cf_N (e.g. TEST CASE TYPE) and a choice to replace or skip duplicates. Use whenever the user mentions Qase, Qase.io, app.qase.io, importing or migrating test cases into Qase, bulk creating Qase cases or suites, or mapping spreadsheet columns to Qase fields - including Thai requests such as "แปลง test case เป็น Qase", "import เทสเคสเข้า Qase", "นำเข้า test case จาก Google Sheet".
+description: Import manual test cases into Qase.io (app.qase.io) from Excel, CSV or a Google Sheet. Use when the user wants to import, migrate or bulk-create test cases in Qase, e.g. "import เทสเคสเข้า Qase", "แปลง test case เป็น Qase", "นำเข้า test case จาก Google Sheet". Converts to Qase format, creates suites, fills custom fields (cf_N), skips or replaces existing cases, and writes Qase ids (MAP-123) into a result sheet. Do NOT use to create test runs or post results (use qase-create-test-run).
 ---
 
-# Qase test case conversion and import
+# Qase test case import
 
-This skill moves manual QA test cases into Qase safely. It has two jobs:
+Moves manual test cases into a Qase project safely. Every write is done by the tested scripts in `scripts/` (Python 3.8+, standard library; `.xlsx` also needs `openpyxl`). Never hand-write API calls or hand-build CSVs. Answer in the user's language (Thai if they write Thai).
 
-1. **Convert** an Excel / CSV / Google Sheet test case table into Qase formats.
-2. **Import** Qase-style CSV files (one file or a folder) into a Qase project through the API: suites, sub suites, custom fields, bulk create, and duplicate handling.
+**How to run every command:** from the user's working folder (the folder that holds `.env`), with the script's absolute path: `python3 <skill-dir>/scripts/<script>.py ...`. Reports are written to `./out/` there.
 
-Everything is done by tested scripts in `scripts/` (standard library only, no `pip install` needed for the import path). Do not hand-write API calls or hand-build CSVs. Talk to the user in the language they use (the team is Thai-speaking, so default to Thai if they write Thai).
+## Step 0 - ask these 3 questions first
 
-## Step 0 - always ask these 3 questions first
-
-Before running anything, ask the user exactly these three lines, each with its example, and wait for the answers (skip a line only if the user already gave that answer in this conversation):
+Ask exactly these lines, each with its example, and wait (skip a line only if the user already answered it in this conversation):
 
 ```
-Test cases path:  <folder of .csv files, or one .csv / .xlsx / .json file>      e.g. /path/to/testcases
+Test cases path:  <folder of .csv/.json files, one file, or a Google Sheet>     e.g. /path/to/testcases
 Project path:     <Qase project URL or code>                                     e.g. https://app.qase.io/project/MAP
 Is replace new value from existing test: <Yes | No>                              e.g. No
 ```
 
-How to use the answers:
+| Answer | Passed as |
+|---|---|
+| Test cases path | first argument of `import_to_qase.py` for a folder (every `.csv` / `.json`, in file-name order), a `.csv` or a `.json`. An `.xlsx`, or a sheet or CSV not in the Qase flat layout, goes through step 1 and the import then uses `out/qase-cases.json`. Never pass the `out/` folder or `out/qase-import.csv` (UI-importer format) |
+| Project path | `--project` (URL or code; the script extracts and upper-cases the code) |
+| Replace? | **No** = `--on-duplicate skip`, **Yes** = `--on-duplicate replace`. Always pass it; the script's own default is `replace`. Anything other than yes/no: ask again |
 
-| Question | Meaning | What to pass |
-|---|---|---|
-| Test cases path | A folder imports every `.csv` / `.json` in it in file-name order; a single file imports just that file | first argument of `import_to_qase.py` |
-| Project path | URL like `https://app.qase.io/project/MAP` or just the code `MAP` (the script extracts and upper-cases the code) | `--project` |
-| Is replace new value from existing test | **No** = a test case that already exists keeps its current values and is skipped. **Yes** = the existing test case is replaced with the values from the file | `--on-duplicate skip` (No) / `--on-duplicate replace` (Yes) |
-
-Also tell the user, in one sentence, how a duplicate is recognised: same title (ignoring case and extra spaces) inside the same suite, and the same `Original ID` when the CSV has an `id` column. With **Yes**, only the fields that have a value in the file are replaced; empty cells never erase existing data. The script's own default is `replace`, so **always pass `--on-duplicate` explicitly** according to the answer; never rely on the default. If the user answers anything other than yes/no, ask again.
-
-If the CSV has a `cf_N` column (custom field), mention that its labels are resolved against the chosen project's own field options (see "Custom fields" below).
-
-## Ground rules
-
-- **The API token is a secret.** It comes from the `QASE_API_TOKEN` environment variable or a local `.env` file. Never ask the user to paste it into the chat, never put it on a command line, never write it into a file that could be committed. If a user pastes one anyway, do not use or store it; tell them to revoke it in Qase (Profile -> API tokens) and create a new one. If the token is missing, explain how to set it and stop before `--apply`.
-- **Writing to Qase cannot be undone by this skill** (there is no delete). The importer is dry-run by default; `--apply` is used only after the user has seen the `--check` summary and confirmed project and duplicate policy.
-- Never import to a project other than the one the user gave. `--check` prints the project title; show it to the user before `--apply`.
+Tell the user in two sentences what a duplicate is and what Yes does, because they confirm based on it:
+- A duplicate is a case in the same suite with the same title (ignoring case and extra spaces) and either the same `Original ID` (when the file has an `id` column) or no `Original ID` line at all, such as a case written by hand in Qase; a row without an id matches any same-title case there.
+- With **Yes**, every field the file sends overwrites that field in Qase as a whole (steps, tags, ...). When the file has an `id` column the description is always sent, starting with `Original ID: <id>`, so a description written in Qase is replaced even if the file's description cell is empty. Empty cells in other columns are not sent.
 
 ## Workflow
 
-### 1. Get the source into CSV (only when it is not already a Qase-style CSV)
+1. **Get a CSV or JSON** (skip when the files already have the Qase flat layout `id,title,suite,sub_suite,description,preconditions,type,layer,status,automation,tags,steps_actions,steps_result,cf_N`).
+   - Google Sheet: write the tab to `<name>.csv` in the working folder (Google Sheets connector + Python's `csv` module, or the user downloads it as CSV). Import it directly if it has the flat layout; otherwise convert it as below.
+   - Excel / other columns: `python3 <skill-dir>/scripts/convert_to_qase.py <source> --out-dir out [--sheet "<tab>"] [--mapping mapping.json]` -> `out/qase-cases.json`, `out/qase-import.csv`, `out/conversion-report.json`. Show the user `Unmapped columns` and the warnings; if an important column is unmapped, write `mapping.json` (`references/column-mapping.md`).
+2. **Dry run** (offline, no token): `python3 <skill-dir>/scripts/import_to_qase.py "<path>" --project "<code>" --on-duplicate <skip|replace>`. Shows per file the case count, target suite and problems. Compare the case count with the rows in the file: **CSV rows with an empty title are dropped without a warning**, so tell the user about any gap. Problems that block the import (invalid file, unknown `cf_N` label at check time) must be fixed in the file by the user; tell them which rows, do not edit their files yourself.
+3. **Check** (read-only, needs the token): same command plus `--check`. Prints the project title, suites to reuse / create, per file the cases to create / replace / skip, and the name and Qase id of each case that will be replaced or skipped (up to 30 on screen; only when it says there are more, open `out/import-plan.json` for the rest). It also validates every `cf_N` label against the project's options.
+4. 🔴 **Checkpoint - stop and ask.** Show the user: project title and code, the duplicate policy, the per-file numbers, the replaced/skipped case names (all of them from `out/import-plan.json` when there are more than 30), and the warnings. Ask "Import into <title> (<code>)?" and wait for yes. Writing cannot be undone by this skill (there is no delete). For a first import into a real project, offer a trial. Folder input: `--check` then `--apply` with `--only <part of one file name>`, the user checks it in Qase, then the full import gets its own `--check` and yes (with `skip`, the trial cases are skipped as duplicates if their rows have a suite). A single file (including `out/qase-cases.json`) ignores `--only`, so its trial is the same commands into a test project the user names.
+   If the user already confirmed a check summary earlier ("I reviewed it, import now"), skip the dry run: re-run `--check`, and if it matches what they confirmed, go straight to step 5 in the same turn; if anything differs, show the difference and ask.
+5. **Apply**: same command with `--apply` instead of `--check`. Preflights all files (nothing is written if one is invalid), creates missing suites (same-named ones under the same parent are reused), sends cases in batches, retries 429 / 5xx, isolates rejected rows, prints every case's action and Qase id (up to 30 lines) and writes them all to `out/import-report.json`.
+6. **Report** straight from the `--apply` output (open the JSON report only for more than 30 cases): created / replaced / skipped / failed per file (with Qase's reasons), the skipped or replaced cases by name and id, fields left unset, the report path and `https://app.qase.io/project/<CODE>`.
+7. **Optional - Qase ids into a result sheet** (needed by `qase-create-test-run`; columns `Qase suite` as `Suite > Sub suite`, `TC ID`, `Test title`): `python3 <skill-dir>/scripts/map_sheet_ids_to_qase.py "<sheet.csv>" --project "<code>"` (read-only, prints "Rows to look at"), then the same with `--write` after the user has seen that list (backs up the sheet, rewrites only `TC ID`, writes `<sheet>.qase_id_report.csv`). Matching happens inside the sheet's `Qase suite`; unmatched rows keep their old value. Re-run after importing into another project: ids differ per project.
 
-- `.xlsx` / `.csv` / `.tsv` uploaded by the user: use it directly.
-- Google Sheet: read the values with the Google Sheets connector, write them to a `.csv` in the working directory with Python's `csv` module (keeps multi-line cells quoted), and use that file. If no connector is available, ask the user to download the tab as CSV.
+## When something fails
 
-Convert a sheet that is not yet in Qase column layout:
+| Output | Do this |
+|---|---|
+| `QASE_API_TOKEN is not set` | Stop. Ask the user to add `QASE_API_TOKEN=<token>` to `.env` in the working folder (gitignored; an `export` only works if done before Claude was started), then re-run `--check` |
+| `Cannot open project` / HTTP 401, 403, 404 | 401: token wrong or revoked. 403: the token's role cannot write this project. 404: wrong project code. Tell the user; nothing was written at `--check` |
+| `cf_N '<label>' is not an option of ...` / `custom field id N not found` | Show the allowed labels the script printed; the user fixes the cells (or the column is another field id in this project: rename `cf_N`) |
+| `failed N` with a reason (422) | Show the reasons. After the user fixes those rows, `--check` again with the same policy, show what is left and get a yes before `--apply` (with `skip` only the missing cases are created, with `replace` the failed replacements are sent again) |
+| `STOPPED EARLY` | The problem is systematic. Show the reason and example payload; after the fix, `--check` again and get a yes before `--apply` (created suites are reused) |
+| `Qase API error: HTTP 401/403/404` during `--apply` | Some suites or cases may already exist and no report was written. Fix the token or role, then `--check` with the user's policy to see what is left, and ask before `--apply` |
+| `<sheet>.backup_before_qase_id.csv already exists` | A second `--write`: ask the user to move the old backup away, then re-run |
+| `No module named openpyxl` | Ask the user to `pip install openpyxl` or to export the sheet as CSV; do not install packages yourself |
 
-```bash
-python scripts/convert_to_qase.py <source> --out-dir out [--sheet "<tab>"] [--mapping mapping.json]
-```
+## Never
 
-Outputs `out/qase-cases.json` (use for the API), `out/qase-import.csv` (Qase UI importer), `out/conversion-report.json`. Read the printed summary with the user: `Mapped columns`, `Unmapped columns`, and warnings (unknown priority values, cases without steps, duplicate titles, expected/step count mismatch). If a column matters but is unmapped, create `mapping.json` (`references/column-mapping.md`).
+- Never ask for the token in chat, put it on a command line, write it to a file, or read, print or grep `.env`. If the user pastes a token, do not use it; tell them to revoke it in Qase (Profile -> API tokens), create a new one, keep it in `.env`, and not to paste tokens in chat.
+- Never run `--apply` without the user's yes to the `--check` output of the same command (or to an earlier summary it matches, step 4), and never import into a project the user did not name.
+- Never rely on the script's default duplicate policy.
 
-Files that already have the Qase flat layout (`id,title,suite,sub_suite,description,preconditions,type,layer,status,automation,tags,steps_actions,steps_result,cf_4`) skip this step.
+## Known limits
 
-### 2. Dry run (offline, no token)
+Attachments, images, shared steps, Gherkin and parameters are not imported. A title over 255 characters is shortened with `…` and the full title kept at the top of the description. Duplicates are looked up only in the target suite, so importing into another folder creates new cases, and rows with no suite (and no `--parent-suite-id`) go to the project root and are never checked: re-running them creates copies. Free-plan rate limit is 150 requests/minute (large imports just take longer). Tests use a local fake of the API, so a real-project trial is still worth it.
 
-```bash
-python scripts/import_to_qase.py "<Test cases path>" --project "<Project path>"
-```
+## References (open when needed)
 
-Shows, per file, how many cases, which suite / sub suite they go to, steps parsed, `cf_N` values and any problems. Fix problems in the files first. Use `--only <text>` to take just the files whose name contains the text.
-
-### 3. Check (read-only calls, needs token)
-
-```bash
-python scripts/import_to_qase.py "<Test cases path>" --project "<Project path>" --check --on-duplicate <skip|replace>
-```
-
-Shows the project title, how many suites exist and will be created, and per file how many cases will be created, updated or skipped as duplicates, before anything is written. It also validates every `cf_N` label against the options of that project and aborts, listing the allowed labels, when one does not exist. Duplicates inside suites that do not exist yet cannot be looked up, so those cases count as new. Show the user the numbers and the project title and ask for confirmation. For a first import into a real project, suggest a trial with `--only <one file>` into a test project.
-
-### 4. Apply
-
-```bash
-python scripts/import_to_qase.py "<Test cases path>" --project "<Project path>" --apply --on-duplicate skip      # answer No
-python scripts/import_to_qase.py "<Test cases path>" --project "<Project path>" --apply --on-duplicate replace   # answer Yes
-```
-
-What `--apply` does: preflight for all files first (nothing is written if a file is invalid), creates missing suites / sub suites (reuses same-named ones under the same parent, case-insensitive), resolves priority / severity / type / layer ids from the workspace's `/system_field` (never hard-coded in apply mode), resolves `cf_N` option ids, creates new cases in bulk batches, replaces or skips duplicates per the policy, retries 429 / 5xx using `Retry-After`, splits a batch on 413, and re-sends a rejected batch one case at a time so one bad row cannot block the rest. It prints one result line per file and writes `out/import-report.json`; exit code 1 means some cases failed (re-running imports only what is missing when the policy is skip).
-
-### 5. Report back
-
-Say how many suites and cases were created, updated, skipped as duplicates and failed (with reasons), per file if there are many, and where `import-report.json` is. Link `app.qase.io/project/<CODE>` so the user can look. Mention anything left unset.
-
-### 6. Optional: write the Qase case ids into a test result sheet
-
-When the user also has a result sheet (columns `Qase suite`, `TC ID`, `Test title`) and wants to create a test run (skill `qase-create-test-run`), the `TC ID` column must hold the Qase case ids (`MAP-123`). This read-only script looks the cases up in Qase and fills the column:
-
-```bash
-python scripts/map_sheet_ids_to_qase.py "<result sheet.csv>" --project "<Project path>"           # dry-run, nothing is written
-python scripts/map_sheet_ids_to_qase.py "<result sheet.csv>" --project "<Project path>" --write   # rewrite TC ID (backup + report are made)
-```
-
-Matching happens inside the suite named in `Qase suite` (first two levels): same title first (with the original id as tie-break), then same original id **and** a title that is at least 85% similar, then a title that Qase shortened to 255 characters. Rows that cannot be matched keep their old value and are listed in the output and in `<sheet>.qase_id_report.csv`; `--write` first saves `<sheet>.backup_before_qase_id.csv` and refuses to overwrite an existing backup. Show the user the "Rows to look at" list before `--write`. `--id-format number` writes `123` instead of `MAP-123`. Qase is never modified. Run it again after importing into a different project, because the ids differ per project.
-
-## Suites and sub suites
-
-- Columns `suite` and `sub_suite` (or one cell `Suite|Sub suite`) become a folder and a child folder. Empty `sub_suite` puts cases directly in the suite. Every row needs its own `suite` value (rows with no suite go to the project root, or under `--parent-suite-id`).
-- Existing folders with the same name under the same parent are reused, so re-runs and several teams importing into one project do not create copies.
-- `--parent-suite-id <id>` puts all top-level suites under an existing suite instead of the project root.
-
-## Custom fields (cf_N, e.g. TEST CASE TYPE)
-
-- A column named `cf_<id>` (for example `cf_4`) is the custom field whose **id** is `<id>` in the target workspace. Different projects can have different field ids; if the column name does not match the project's field id, ask the user which field it is and rename the column.
-- For select-type fields (drop-down), the cell holds the option **label** (e.g. `Happy Path`, `Failure Scenario`, `Edge Case`, `Exceptional Case`). The script reads the project's custom field definition and converts the label to that project's option id (case-insensitive), so the same CSV works in every project that has the same labels. An unknown label aborts the run before any write and lists the allowed labels.
-- An empty cell means "Empty Value": the field is not sent. Use `--cf-empty "<label>"` if the user wants a default option for empty cells instead. If the field is required in the project, the script warns.
-- Plain text / number fields are sent as written.
-
-## Other options worth knowing
-
-- `--send-status`: send the `status` column. Off by default because many workspaces have custom case statuses whose ids differ.
-- `--on-duplicate update` still works as an old name for `replace`.
-- `--no-id-in-description`: by default `Original ID: <csv id>` is added to the description so duplicates can be recognised reliably on later runs; turn off only if the user does not want that line.
-- `--batch-size N` (default 50), `--report path`, `--env-file path`, `--base-url url`.
-
-## Known limits (be upfront about these)
-
-- Attachments, images, shared steps, runs and results are not handled.
-- A title longer than 255 characters (Qase's limit) is shortened with an ellipsis, the full title is kept as `Full title: ...` at the top of the description, and a warning is printed. An empty title aborts the run.
-- Duplicate detection looks in the target suite only; a case with the same title in another suite is not a duplicate.
-- Importing into a different folder than before creates new cases (it does not move existing ones).
-- The API token's role decides what works: a read-only role fails at `--apply` with 403.
-- Qase rate limits are per workspace (150 requests/minute on the free plan); large imports just take longer.
-- Tests run against a local fake of the Qase API. Do one small trial (3-5 cases) against the real project before a large import.
-
-## References
-
-- `references/column-mapping.md` - columns, steps (`1 text`, `-` placeholders), suites, `cf_N`, mapping.json.
-- `references/qase-api.md` - endpoints, payloads, custom field options, errors.
-- `references/qase-csv-format.md` - Qase's own CSV format and quirks (UI importer route).
+- `references/column-mapping.md` - writing `mapping.json`, step format (`1 text`, `-` placeholders), suite columns, `cf_N` columns.
+- `references/qase-api.md` - endpoints, payloads, custom field options, error codes; read when Qase rejects a field.
+- `references/qase-csv-format.md` - Qase's own CSV format, for the Qase UI importer route.
+- Other flags: `--parent-suite-id <id>` (suites under an existing suite), `--send-status` (only if the workspace uses Qase's standard case statuses), `--cf-empty "<label>"` (default option for empty `cf_N` cells, e.g. a required field), `--no-id-in-description` (only if the user asks; duplicates then match on title alone), `--batch-size`, `--report`, `--env-file`, `--base-url`.

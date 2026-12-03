@@ -1,0 +1,9 @@
+id,title,suite,sub_suite,description,preconditions,type,layer,status,automation,tags,steps_actions,steps_result,cf_4
+TC_001,Update display name,WEB,Profile,,,functional,e2e,actual,manual,Core,"1 Open profile
+2 Change the name
+3 Save","1 -
+2 -
+3 Name is updated",Happy Path
+TC_002,Upload a profile photo,WEB,Profile,,,functional,e2e,actual,manual,Core,"1 Open profile
+2 Upload a photo","1 -
+2 Photo is shown",Exceptional Case

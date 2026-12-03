@@ -1,0 +1,1 @@
+Earlier today you checked the import of ./testcases into Qase project https://app.qase.io/project/MAP with 'Is replace new value from existing test: No'. The check showed project 'Demo', 3 files, 7 cases, and 'Login with valid credentials' already exists in WEB > Login so it will be skipped. I have reviewed that summary and I confirm: go ahead and import now.

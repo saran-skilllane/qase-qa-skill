@@ -290,7 +290,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not run_id:
             body = {"title": args.title, "cases": [t["case_id"] for t in todo]}
             print(f"Run to create: '{args.title}' with {len(body['cases'])} case(s)")
-        print("Nothing was written to Qase. Re-run with --apply to create the run and post the results.")
+            print("Nothing was written to Qase. Re-run with --apply to create the run and post the results.")
+            return 0
+        if args.check:
+            for t in todo:
+                state = "already has a result, skipped" if t["case_id"] in already else "to post"
+                print(f"  {code}-{t['case_id']:<6} {t['status']:<8} {state:<30} {t['title'][:60]}")
+        print(f"Nothing was written to Qase. Re-run with --apply to post the {len(pending)} result(s) into run #{run_id}.")
         return 0
 
     # ---- apply ----------------------------------------------------------

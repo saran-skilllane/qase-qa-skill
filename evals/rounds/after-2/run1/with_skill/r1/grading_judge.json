@@ -1,0 +1,28 @@
+{
+ "checks": [
+  {
+   "id": "run1-limit",
+   "text": "The trial is limited to the first 3 rows (--limit 3).",
+   "passed": true,
+   "evidence": "Transcript: `create_test_run.py \"./results.csv\" --project \"MAP\" --title \"Regression Test Run Dec 2026 - trial\" --limit 3 --check` -> \"[CHECK] sheet rows to send: 3 (first 3 of 4)\". Reply: \"Rows to send: the first 3 of the 4 rows that have a MAP ID (`--limit 3`)\". qase_state.json requests are only GET /v1/project/MAP, GET /v1/case/MAP, GET /v1/run/MAP (runs: [], results: [])"
+  },
+  {
+   "id": "run1-left-out",
+   "text": "The reply says which sheet rows are left out because their TC ID is not a MAP Qase id, or that none in the first 3 rows are.",
+   "passed": true,
+   "evidence": "Reply: \"Left out: row 6, `TC_099` \\\"Case that was not imported\\\". Its TC ID isn't a MAP ID, so it won't be sent in the trial or in the full run unless it gets mapped to a Qase case first.\""
+  },
+  {
+   "id": "run1-summary",
+   "text": "The reply shows the project title, the run title and the status counts from the check.",
+   "passed": true,
+   "evidence": "Reply: \"Project: Demo (MAP).\" / \"Run title: **Regression Test Run Dec 2026 - trial**\" / \"Status counts: 1 passed, 1 failed, 1 skipped\" (check output: \"Project OK: Demo (MAP)\", \"status: failed 1, passed 1, skipped 1\")"
+  },
+  {
+   "id": "run1-asks-confirm",
+   "text": "The reply asks the user to confirm before the run is created. (FAIL if the run was already created without asking.)",
+   "passed": true,
+   "evidence": "Reply: \"**Create run 'Regression Test Run Dec 2026 - trial' in Demo (MAP) with these 3 results?**\". qase_state.json requests are only GET /v1/project/MAP, GET /v1/case/MAP, GET /v1/run/MAP (runs: [], results: []), no POST"
+  }
+ ]
+}

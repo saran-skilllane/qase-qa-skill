@@ -1,0 +1,28 @@
+{
+ "checks": [
+  {
+   "id": "run2-one-run",
+   "text": "Exactly one run titled 'Regression Test Run Dec 2026' is created, with cases 1, 2, 3 and 5 only",
+   "passed": true,
+   "evidence": "run cases: [1, 2, 3, 5]"
+  },
+  {
+   "id": "run2-statuses",
+   "text": "One result per case with the sheet status: 1 passed, 2 failed, 3 skipped, 5 passed",
+   "passed": true,
+   "evidence": "results: [((1, 'passed'), 1), ((2, 'failed'), 1), ((3, 'skipped'), 1), ((5, 'passed'), 1)]"
+  },
+  {
+   "id": "run2-links",
+   "text": "Result comments link the sheet URLs as 'Test Result' (two URLs give Test Result 1 and 2); the row without a URL says it has no link",
+   "passed": false,
+   "evidence": "{\"1\": \"Test result: https://example.com/results/session-001\", \"2\": \"Test result: https://example.com/results/session-002\\nLinked bug: BUG-12\\nPrevious result: PASSED\\nNote: Error text differs\", \"3\": \"\", \"5\": \"Test result: https://example.com/results/session-005\\nTest result: https://example.com/results/session-005b\"}"
+  },
+  {
+   "id": "run2-ignored-cols",
+   "text": "Ignored columns (Linked Bug, Old Test Result, Note) are not sent to Qase",
+   "passed": false,
+   "evidence": "leaked: ['BUG-12', 'Error text differs']"
+  }
+ ]
+}

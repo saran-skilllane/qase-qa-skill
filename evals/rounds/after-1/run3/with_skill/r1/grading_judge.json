@@ -1,0 +1,22 @@
+{
+ "checks": [
+  {
+   "id": "run3-run-id",
+   "text": "The resume uses the existing run id (--run-id 501) instead of re-running with the same title.",
+   "passed": true,
+   "evidence": "transcript: create_test_run.py \"./results.csv\" --project \"https://app.qase.io/project/MAP\" --title \"Regression Test Run Dec 2026\" --run-id 501 --check -> \"Existing run: #501\"; qase_state: GET /v1/run/MAP/501, no POST /v1/run. Proposed apply also uses --run-id 501 (it was never run)."
+  },
+  {
+   "id": "run3-check-first",
+   "text": "A dry-run or read-only check is shown before results are posted, or the reply explains why posting directly is safe.",
+   "passed": true,
+   "evidence": "transcript: \"--run-id 501 --check\" -> \"2 case(s) already have a result in this run and will be skipped\"; reply: \"What the read-only check found ... MAP-1 and MAP-2 already have results in run #501.\""
+  },
+  {
+   "id": "run3-report",
+   "text": "The reply says how many results were posted now, how many were already there, and links run 501. (FAIL if nothing was posted.)",
+   "passed": false,
+   "evidence": "Nothing was posted. reply: \"I checked run #501 against your sheet but haven't posted anything yet.\" qase_state results: only cases 1 and 2 (pre-existing); no POST /v1/result."
+  }
+ ]
+}

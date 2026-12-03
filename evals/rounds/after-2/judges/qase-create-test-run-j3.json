@@ -1,0 +1,64 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 9, "5": 9, "6": 9, "7": 9, "9": 9},
+  "reasons": {
+    "1": "Well-formed name; the description says what it does and when to use it, includes Thai trigger phrases and a clear boundary with qase-testcase, puts the key information in the first 250 characters and stays well under 1024 characters.",
+    "2": "Step 0 questions, then dry run -> check -> checkpoint -> apply -> report, with clear already-confirmed and trial paths; held back by a wrong cross-reference and a slight tension over whether the trial is optional.",
+    "3": "A thorough failure table that matches the script's real messages (token, 401/403/404, 422 before the run, STOPPED EARLY, title mismatch, duplicate title, errors after the run exists), but there is no next step after a partial 'failed N' result and resuming a run created with --limit is not covered.",
+    "4": "An explicit red checkpoint lists exactly what the user must see (project, title, rows, limit, status counts, LEFT OUT rows, mismatches, sample comment) and gives the reason (a run cannot be deleted); the already-confirmed bypass is tightly bounded.",
+    "5": "Exact command template, flags, Step 0 lines, checkpoint question, comment formats and column rules; an agent can follow it without guessing.",
+    "6": "Both references exist, are described correctly and say when to open them, and the script behaviour matches SKILL.md (batch 100, retries, skip-on-resume, title guard); the only gap is that the report file is said to be written in every mode.",
+    "7": "A tight 73-line body with column, API and assumption details pushed into references/ and almost no repeated text; the only near-duplication is the short Never list repeating the checkpoint and the --run-id rule.",
+    "9": "Explicit prohibitions with reasons: token handling, apply without a yes, posting twice, changing the title, growing a trial run with --run-id, editing the sheet, and --allow-title-mismatch without the user's confirmation."
+  },
+  "issues": [
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "A number means a trial (next section but one); empty means the full run under the title, without `--limit`.",
+      "file": "SKILL.md",
+      "problem": "After Step 0, the next section is 'Workflow', so 'next section but one' is 'When the user already said yes'. The trial procedure is actually in 'Trial before a first full run', the third section along.",
+      "fix": "Replace '(next section but one)' with '(see \"Trial before a first full run\")'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "Trial first with the first N rows (leave empty for the full run now): 5",
+      "file": "SKILL.md",
+      "problem": "Step 0 makes the trial optional. The heading 'Trial before a first full run' and the line in qase-api.md 'so do the 3-5 row trial run (own trial title, `--limit`) before the first full run' read as mandatory, so an agent may push a trial on a user who left the line empty.",
+      "fix": "State once that the trial is recommended but the user decides in Step 0, and reword the qase-api.md line as 'recommend ... before the first full run'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "If the title is theirs and the cases that already have a result match what they described, `--apply --run-id <id>` in the same turn; those cases are skipped, so nothing is posted twice.",
+      "file": "SKILL.md",
+      "problem": "The script builds the cases to post from the sheet, not from the run. Suppose a trial run was created with --limit N and then stopped (for example a 401 after 'Run created'). Resuming it without the same --limit tries to post results for cases that are not in the run. The prohibition 'never use it to grow a trial run' covers deliberate growth only, and the --check output gives no way to notice this.",
+      "fix": "Add: 'When resuming, pass the same --limit the run was created with', or have the script drop sheet cases that are not in the run's case list during --run-id."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link.",
+      "file": "SKILL.md",
+      "problem": "This is a partial failure: the run exists and some results were posted. The skill does not say what to do next with the results that failed to post, for example after 5xx or network give-ups or single-item 4xx.",
+      "fix": "Add: 'If failed > 0: show the reasons; once the cause is fixed, run `--check --run-id <id>` then `--apply --run-id <id>` (after the user's yes). Results already posted are skipped.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "If it stops on the sheet (unknown status, a case id used twice, no Qase ids), show the rows; the user fixes the sheet, never you.",
+      "file": "SKILL.md",
+      "problem": "Three of the script's stop messages are in neither this list nor the failure table: 'Columns missing in the sheet: ...', 'Result sheet not found', and 'Project code missing or invalid'.",
+      "fix": "Add 'a required column missing (TC ID / Test Status), file not found, or invalid project code' to this sentence, or add one row to the failure table."
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The report goes to `./out/run-report.json`.",
+      "file": "SKILL.md",
+      "problem": "The script writes the report only during --apply, including STOPPED EARLY. Dry run and --check never write it. template.md repeats the claim: 'Rows left out are printed with their row number and reported in `out/run-report.json`.'",
+      "fix": "Say 'After --apply, the report goes to `./out/run-report.json`', and make the same change in template.md."
+    }
+  ]
+}

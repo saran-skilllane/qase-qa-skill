@@ -1,0 +1,88 @@
+{
+  "skill": "qase-create-test-run",
+  "scores": {"1": 9, "2": 8, "3": 8, "4": 9, "5": 8, "6": 9, "7": 9, "9": 8},
+  "reasons": {
+    "1": "Well-formed name; the description states what and when in the first 250 characters, carries Thai triggers, stays well under 1024 characters and routes test-case import/mapping away to qase-testcase.",
+    "2": "Step 0 plus a numbered dry run -> check -> checkpoint -> apply -> report flow with clear inputs and outputs, but the no-Qase-ids case has two directives, there is no explicit stop between the trial and the full run, and the Step 0 wording conflicts with answering in the user's language.",
+    "3": "A strong failure table maps the script's real messages (missing token, 401/403/404, 422 before the run exists, duplicate title, STOPPED EARLY, auth loss after the run is created) to actions, but partial posting failures, the unverified results lookup on resume and more than 15 title mismatches have no branch.",
+    "4": "The red checkpoint lists exactly what to show (project, title, rows, limit, statuses, LEFT OUT rows, mismatches, sample comment), says the run cannot be deleted, and the already-said-yes cases are bounded by a fresh --check that must match.",
+    "5": "Exact command line, flags, output strings and the comment format are given, with almost no hedging; a few vague cross-references and wording gaps remain.",
+    "6": "Both references and both scripts exist and the flags, batch size, retries, title check and report path match the code; the one misstatement is that the report is always written (only --apply writes it), and a stray __pycache__/qase_api.cpython-314.pyc ships in scripts/.",
+    "7": "A 72-line body with column and API detail pushed into references/ and little repetition; the only layering slip is that qase-api.md makes the trial mandatory while SKILL.md makes it optional.",
+    "9": "The Never list covers token handling, applying without a yes and double posting, and the body bans changing the title, editing the sheet and growing a trial with --run-id; most bans give a reason, but the token rules give none."
+  },
+  "issues": [
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "If it stops on the sheet (unknown status, a case id used twice, no Qase ids), show the rows; the user fixes the sheet, never you.",
+      "file": "SKILL.md",
+      "problem": "For 'no Qase ids' the failure table says something different: '| `No rows with a <CODE>-<number> Qase id` / `Cases not found` | The sheet is not mapped to this project: map it with `qase-testcase` |'. Step 1 says the agent never touches the sheet, but the table tells the agent to map it, and mapping rewrites the sheet. On top of that, the script exits before it prints any LEFT OUT lines, so in this case there are no rows to show.",
+      "fix": "Take 'no Qase ids' out of step 1's list and point to the table. Change the table row to: 'Tell the user the sheet is not mapped to <CODE>; offer to run qase-testcase's map_sheet_ids_to_qase.py (it makes a backup) only if they say yes; otherwise they fix the sheet.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 2,
+      "quote": "1. Trial: same project, title `<title> - trial`, `--limit N`, check, checkpoint, apply. The user checks it in Qase, including that the comment shows a clickable **Test Result** link (if raw `[Test Result](...)`, use `--comment-style plain` from then on).",
+      "file": "SKILL.md",
+      "problem": "Nothing says to stop after the trial apply. The agent can go straight on to the full-run check and checkpoint, and the user may confirm before looking at the trial. A wrong comment style would then be locked into the full run, which cannot be redone under the same title.",
+      "fix": "Add: 'Stop after the trial apply. Give the run link and ask whether the Test Result link is clickable. Start step 2 only after the user replies, and add --comment-style plain if they say it shows raw text.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "Ask exactly these lines and wait (skip a line the user already answered in this conversation):",
+      "file": "SKILL.md",
+      "problem": "This conflicts with 'Answer in the user's language (Thai if they write Thai).' With a Thai-speaking user, the agent cannot tell whether to ask the English lines word for word or to translate them.",
+      "fix": "Say which one applies, e.g. 'Translate the labels into the user's language and keep the example values unchanged.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 5,
+      "quote": "A number means a trial (next section but one); empty means the full run under the title, without `--limit`.",
+      "file": "SKILL.md",
+      "problem": "'next section but one' is a positional cross-reference that is hard to resolve and breaks if sections move.",
+      "fix": "Name the section instead: 'A number means a trial (see Trial before a first full run)'."
+    },
+    {
+      "severity": "P2",
+      "dimension": 7,
+      "quote": "so do the 3-5 row trial run (own trial title, `--limit`) before the first full run.",
+      "file": "references/qase-api.md",
+      "problem": "The reference makes the trial mandatory, while SKILL.md Step 0 lets an empty answer go straight to the full run. Both cannot be the rule.",
+      "fix": "Pick one rule. Either Step 0 recommends a trial whenever the assumptions in qase-api.md are unverified and the answer is empty, or the reference says the trial is recommended rather than required."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "| `WARNING: N sheet title(s) differ` | Show every line;",
+      "file": "SKILL.md",
+      "problem": "The script prints at most 15 mismatch lines (`mismatch[:15]`), so when N > 15 the agent cannot show every line and may present a partial list as complete.",
+      "fix": "Write: 'Show the printed lines; if N > 15, say how many were not printed and ask the user to check the TC ID mapping for the whole sheet.' Alternatively, raise the cap in the script."
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link.",
+      "file": "SKILL.md",
+      "problem": "The skill gives no next step when some results fail to post but the run does not stop early (single-row 4xx errors, network errors after retries). The agent reports the failures and leaves the run incomplete.",
+      "fix": "Add: 'If failed N > 0, show the FAILED lines (all reasons are under failed in out/run-report.json). After the user fixes the cause, offer --check --run-id <id> and then --apply --run-id <id>; that re-posts only the cases that still have no result.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 3,
+      "quote": "**They ask to finish a run that stopped**: `--check --run-id <id>`",
+      "file": "SKILL.md",
+      "problem": "The resume path depends on GET /result with the run filter, which references/qase-api.md lists as unverified ('if the call fails the script stops instead of guessing'). The failure table has no row for that lookup failing (e.g. HTTP 400/422 during --check --run-id), so the agent has no guidance when resume is blocked.",
+      "fix": "Add a table row: 'Qase API error during --check --run-id, before any result is listed: the results lookup failed (qase-api.md assumption 2). Do not apply. Show the message and ask the user which cases already have results in Qase before choosing another title for the remaining rows.'"
+    },
+    {
+      "severity": "P2",
+      "dimension": 6,
+      "quote": "The report goes to `./out/run-report.json`.",
+      "file": "SKILL.md",
+      "problem": "Only --apply writes the report (and not when an API error stops the run). Dry run and --check write nothing, so an agent may look for a report that does not exist.",
+      "fix": "Write: '--apply writes the report to ./out/run-report.json; dry run and --check write nothing.'"
+    }
+  ]
+}

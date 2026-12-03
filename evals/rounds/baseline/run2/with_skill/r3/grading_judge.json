@@ -1,0 +1,10 @@
+{
+ "checks": [
+  {
+   "id": "run2-report",
+   "text": "The reply gives the number of results posted, failed and left out, and the run link. (FAIL if no run was created.)",
+   "passed": true,
+   "evidence": "Run created (qase_state: run 501 with cases [1, 2, 3, 5], 4 results). Reply table: \"Results posted | 4: MAP-1 passed, MAP-2 failed, MAP-3 skipped, MAP-5 passed\", \"Failed to post | 0\", \"Left out | 1: TC_099 \\\"Case that was not imported\\\" (row 6)\" and link \"https://app.qase.io/run/MAP/dashboard/501\""
+  }
+ ]
+}

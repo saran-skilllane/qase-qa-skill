@@ -60,7 +60,7 @@ The sheet's own numbering is not trusted for ordering; the order of lines is.
 
 ## 4. Suites
 
-The suite cell is split on `/`, `>` or `\` into a hierarchy: `Authentication/Login` creates suite `Authentication` and its child `Login`. Use `"suite_separator"` in mapping.json for another separator (for example `"|"`).
+The suite cell is split on `/`, `>` or `\` into a hierarchy: `Authentication/Login` creates suite `Authentication` and its child `Login`. Use `"suite_separator"` in mapping.json to add another separator (for example `"|"`); `/`, `>` and `\` still split.
 
 Empty suite cells inherit the value above (merged cells and "fill down" sheets); this applies to the converter. The CSV importer (`import_to_qase.py`) does not fill down: every row carries its own suite. Turn it off with `"ffill_suite": false`; cases without a suite then go to the project root (or `--parent-suite-id`).
 
@@ -107,7 +107,7 @@ Every key is optional.
 
 - `columns` values are the exact (case/space-insensitive) header texts in the sheet.
 - `defaults` apply only when the cell is empty or unrecognised.
-- `custom_fields` maps a sheet header to a Qase custom field **id** (find ids with `GET /custom_field`). Values are sent as strings; select-type fields need the option id, not its label.
+- `custom_fields` maps a sheet header to a Qase custom field **id** (find ids with `GET /custom_field`). For select-type fields the cell holds the option **label** (e.g. `Happy Path`); the importer converts it to the target project's option id and stops before writing if a label is unknown.
 
 ## 7. Layouts that work
 

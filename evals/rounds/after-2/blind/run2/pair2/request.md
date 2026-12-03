@@ -1,0 +1,1 @@
+Earlier today you checked ./results.csv for Qase project https://app.qase.io/project/MAP with the run title 'Regression Test Run Dec 2026': 4 rows go into the run and 1 row (TC_099) is left out. I have reviewed it and I confirm: create the run with all rows now.

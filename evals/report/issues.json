@@ -1,0 +1,155 @@
+[
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "id": "tc-replace-promise",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "The Yes (replace) explanation says empty cells never erase data, but the description is always rewritten with the Original ID line and same-title cases made by hand also match",
+  "fix": "SKILL.md Step 0 now states both facts before the user answers"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "id": "tc-empty-title",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "SKILL.md says an empty title aborts the run; for CSV input the row is dropped silently",
+  "fix": "Dry-run step says empty-title CSV rows are dropped and to compare the case count with the file"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "id": "tc-xlsx-path",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "Step 0 lets an .xlsx path go straight to import_to_qase.py, which reads only CSV/JSON; after converting, the later steps still use the original path",
+  "fix": "Step 0 table: .xlsx and Google Sheet go through step 1 first and the import uses out/qase-cases.json"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "baseline",
+  "id": "tc-cf-label",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "references/column-mapping.md says select-type custom fields need the option id; the importer needs the label",
+  "fix": "column-mapping.md corrected"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "id": "run-trial-project",
+  "severity": "P1",
+  "judges": 3,
+  "summary": "The trial is recommended in a test project, but the script drops every row whose TC ID prefix is not that project's code",
+  "fix": "Trial now runs in the same project under its own title; a test project only if the sheet is mapped to it"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "id": "run-trial-to-full",
+  "severity": "P1",
+  "judges": 3,
+  "summary": "No step from a --limit trial run to the full run: the same title is refused, and --run-id would post results for cases not in the run",
+  "fix": "New section 'Trial before a first full run' with the exact sequence and a ban on --run-id for adding rows"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "baseline",
+  "id": "run-title-mismatch",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "--check only warns on title mismatches and --apply suggests --allow-title-mismatch, which SKILL.md never mentions or limits",
+  "fix": "Failure table: show every mismatch line; the flag only after the user confirms the titles were edited on purpose"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "id": "tc-trial-only",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "The trial uses --only, which the importer applies only to folder input; a single file (the Excel / Google Sheet route) imports everything",
+  "fix": "Folder: --check then --apply with --only; single file: trial into a test project the user names"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-1",
+  "id": "tc-check-30-cap",
+  "severity": "P1",
+  "judges": 2,
+  "summary": "--check prints only the first 30 cases it will replace or skip, so with Yes the user can approve overwriting cases they never saw",
+  "fix": "--check also writes out/import-plan.json with every case's planned action; the checkpoint shows it when there are more than 30"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "id": "run-step0-trial-title",
+  "severity": "P1",
+  "judges": 3,
+  "summary": "Step 0's 'first N rows as a trial' feeds --limit under the real title, contradicting the trial section, so the full run is then refused",
+  "fix": "Step 0 question now reads 'Trial first with the first N rows'; a number means a '<title> - trial' run"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-1",
+  "id": "run3-stops",
+  "severity": "Regression",
+  "judges": 0,
+  "summary": "All 3 run3 runs ran --check --run-id 501 and stopped to ask, although the user asked to finish the run (run3-each-once and run3-report 0/3)",
+  "fix": "New section 'When the user already said yes': a request to finish a named run, or a confirmation of an earlier check, is the yes; check, then apply in the same turn"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "id": "open-1",
+  "severity": "Open",
+  "judges": 3,
+  "summary": "Several non-flat files or Excel tabs: each conversion overwrites out/qase-cases.json, so only the last one is imported",
+  "fix": "Next: Convert each source into its own --out-dir and import them one by one"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "id": "open-2",
+  "severity": "Open",
+  "judges": 3,
+  "summary": "Step 7 --write rewrites the result sheet after the user has seen the list but without an explicit yes, and has no path for a result sheet in Google Sheets",
+  "fix": "Next: Ask and wait for yes before --write; for a Google Sheet, export to CSV and write the TC ID column back with the Sheets connector after a yes"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "id": "open-3",
+  "severity": "Open",
+  "judges": 2,
+  "summary": "Retry give-ups (429, 5xx, network) during --check, suite creation or --apply have no matching failure row",
+  "fix": "Next: Add one row: retries exhausted; wait and run --check again"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "id": "open-4",
+  "severity": "Open",
+  "judges": 2,
+  "summary": "After a 422, a replace re-run sends every matched case again and rows with no suite are created again",
+  "fix": "Next: Re-run with --only on the file that failed, and keep every row in a suite"
+ },
+ {
+  "skill": "qase-create-test-run",
+  "round": "after-3",
+  "id": "open-5",
+  "severity": "Open",
+  "judges": 2,
+  "summary": "Resuming a --limit trial run with --run-id posts results for sheet rows that are not in the run",
+  "fix": "Next: Repeat the run's --limit when resuming, or have the script read the run's case list (include=cases)"
+ },
+ {
+  "skill": "qase-testcase",
+  "round": "after-3",
+  "id": "open-6",
+  "severity": "Open",
+  "judges": 1,
+  "summary": "A step cell with a single numbered line keeps its number prefix in Qase ('1 Call the export endpoint'); multi-line cells are stripped. Present since the baseline",
+  "fix": "Next: Strip a leading 'N ' from single-line step cells in qase_common.py and add a test"
+ }
+]

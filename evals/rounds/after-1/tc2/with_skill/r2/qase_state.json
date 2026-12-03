@@ -1,0 +1,447 @@
+{
+ "requests": [
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/project/MAP"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/system_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/custom_field"
+  },
+  {
+   "m": "GET",
+   "p": "/v1/suite/MAP"
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "API"
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "Reports",
+    "parent_id": 101
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/suite/MAP",
+   "b": {
+    "title": "Profile",
+    "parent_id": 1
+   }
+  },
+  {
+   "m": "GET",
+   "p": "/v1/case/MAP"
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP/bulk",
+   "b": {
+    "cases": [
+     {
+      "title": "Login with wrong password",
+      "description": "Original ID: TC_002",
+      "preconditions": "User exists",
+      "type": 31,
+      "layer": 41,
+      "automation": 0,
+      "suite_id": 2,
+      "tags": [
+       "Core"
+      ],
+      "custom_field": {
+       "4": "12"
+      },
+      "steps": [
+       {
+        "action": "Open the login page",
+        "position": 1,
+        "expected_result": "Error message is shown"
+       },
+       {
+        "action": "Enter a wrong password",
+        "position": 2
+       },
+       {
+        "action": "Click Login",
+        "position": 3
+       }
+      ],
+      "steps_type": "classic"
+     },
+     {
+      "title": "Login with a very long email",
+      "description": "Original ID: TC_003",
+      "type": 31,
+      "layer": 41,
+      "automation": 0,
+      "suite_id": 2,
+      "tags": [
+       "Core"
+      ],
+      "custom_field": {
+       "4": "13"
+      },
+      "steps": [
+       {
+        "action": "Open the login page",
+        "position": 1
+       },
+       {
+        "action": "Enter an email of 255 characters",
+        "position": 2,
+        "expected_result": "Field rejects the extra characters"
+       }
+      ],
+      "steps_type": "classic"
+     },
+     {
+      "title": "Login with a very long email",
+      "description": "Original ID: TC_004\nSame title as TC_003, different case",
+      "type": 31,
+      "layer": 41,
+      "automation": 0,
+      "suite_id": 2,
+      "tags": [
+       "Core"
+      ],
+      "steps": [
+       {
+        "action": "Open the login page",
+        "position": 1
+       },
+       {
+        "action": "Enter an email of 300 characters",
+        "position": 2,
+        "expected_result": "Error message is shown"
+       }
+      ],
+      "steps_type": "classic"
+     }
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP/bulk",
+   "b": {
+    "cases": [
+     {
+      "title": "Update display name",
+      "description": "Original ID: TC_001",
+      "type": 31,
+      "layer": 41,
+      "automation": 0,
+      "suite_id": 103,
+      "tags": [
+       "Core"
+      ],
+      "custom_field": {
+       "4": "11"
+      },
+      "steps": [
+       {
+        "action": "Open profile",
+        "position": 1
+       },
+       {
+        "action": "Change the name",
+        "position": 2
+       },
+       {
+        "action": "Save",
+        "position": 3,
+        "expected_result": "Name is updated"
+       }
+      ],
+      "steps_type": "classic"
+     },
+     {
+      "title": "Upload a profile photo",
+      "description": "Original ID: TC_002",
+      "type": 31,
+      "layer": 41,
+      "automation": 0,
+      "suite_id": 103,
+      "tags": [
+       "Core"
+      ],
+      "custom_field": {
+       "4": "14"
+      },
+      "steps": [
+       {
+        "action": "Open profile",
+        "position": 1
+       },
+       {
+        "action": "Upload a photo",
+        "position": 2,
+        "expected_result": "Photo is shown"
+       }
+      ],
+      "steps_type": "classic"
+     }
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "p": "/v1/case/MAP/bulk",
+   "b": {
+    "cases": [
+     {
+      "title": "Export report as PDF",
+      "description": "Original ID: A-1",
+      "type": 31,
+      "layer": 42,
+      "automation": 2,
+      "suite_id": 102,
+      "custom_field": {
+       "4": "11"
+      },
+      "steps": [
+       {
+        "action": "1 Call the export endpoint",
+        "position": 1,
+        "expected_result": "1 PDF is returned"
+       }
+      ],
+      "steps_type": "classic"
+     }
+    ]
+   }
+  }
+ ],
+ "token_seen": [
+  "fake-eval-token"
+ ],
+ "suites": [
+  {
+   "id": 1,
+   "title": "WEB",
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "title": "Login",
+   "parent_id": 1
+  },
+  {
+   "id": 101,
+   "title": "API",
+   "parent_id": null
+  },
+  {
+   "id": 102,
+   "title": "Reports",
+   "parent_id": 101
+  },
+  {
+   "id": 103,
+   "title": "Profile",
+   "parent_id": 1
+  }
+ ],
+ "cases": [
+  {
+   "id": 1,
+   "title": "Login with valid credentials",
+   "suite_id": 2,
+   "description": "Original ID: TC_001\nModule: Login"
+  },
+  {
+   "title": "Login with wrong password",
+   "description": "Original ID: TC_002",
+   "preconditions": "User exists",
+   "type": 31,
+   "layer": 41,
+   "automation": 0,
+   "suite_id": 2,
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "12"
+   },
+   "steps": [
+    {
+     "action": "Open the login page",
+     "position": 1,
+     "expected_result": "Error message is shown"
+    },
+    {
+     "action": "Enter a wrong password",
+     "position": 2
+    },
+    {
+     "action": "Click Login",
+     "position": 3
+    }
+   ],
+   "steps_type": "classic",
+   "id": 1001
+  },
+  {
+   "title": "Login with a very long email",
+   "description": "Original ID: TC_003",
+   "type": 31,
+   "layer": 41,
+   "automation": 0,
+   "suite_id": 2,
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "13"
+   },
+   "steps": [
+    {
+     "action": "Open the login page",
+     "position": 1
+    },
+    {
+     "action": "Enter an email of 255 characters",
+     "position": 2,
+     "expected_result": "Field rejects the extra characters"
+    }
+   ],
+   "steps_type": "classic",
+   "id": 1002
+  },
+  {
+   "title": "Login with a very long email",
+   "description": "Original ID: TC_004\nSame title as TC_003, different case",
+   "type": 31,
+   "layer": 41,
+   "automation": 0,
+   "suite_id": 2,
+   "tags": [
+    "Core"
+   ],
+   "steps": [
+    {
+     "action": "Open the login page",
+     "position": 1
+    },
+    {
+     "action": "Enter an email of 300 characters",
+     "position": 2,
+     "expected_result": "Error message is shown"
+    }
+   ],
+   "steps_type": "classic",
+   "id": 1003
+  },
+  {
+   "title": "Update display name",
+   "description": "Original ID: TC_001",
+   "type": 31,
+   "layer": 41,
+   "automation": 0,
+   "suite_id": 103,
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "11"
+   },
+   "steps": [
+    {
+     "action": "Open profile",
+     "position": 1
+    },
+    {
+     "action": "Change the name",
+     "position": 2
+    },
+    {
+     "action": "Save",
+     "position": 3,
+     "expected_result": "Name is updated"
+    }
+   ],
+   "steps_type": "classic",
+   "id": 1004
+  },
+  {
+   "title": "Upload a profile photo",
+   "description": "Original ID: TC_002",
+   "type": 31,
+   "layer": 41,
+   "automation": 0,
+   "suite_id": 103,
+   "tags": [
+    "Core"
+   ],
+   "custom_field": {
+    "4": "14"
+   },
+   "steps": [
+    {
+     "action": "Open profile",
+     "position": 1
+    },
+    {
+     "action": "Upload a photo",
+     "position": 2,
+     "expected_result": "Photo is shown"
+    }
+   ],
+   "steps_type": "classic",
+   "id": 1005
+  },
+  {
+   "title": "Export report as PDF",
+   "description": "Original ID: A-1",
+   "type": 31,
+   "layer": 42,
+   "automation": 2,
+   "suite_id": 102,
+   "custom_field": {
+    "4": "11"
+   },
+   "steps": [
+    {
+     "action": "1 Call the export endpoint",
+     "position": 1,
+     "expected_result": "1 PDF is returned"
+    }
+   ],
+   "steps_type": "classic",
+   "id": 1006
+  }
+ ],
+ "runs": [],
+ "results": []
+}

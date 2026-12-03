@@ -1,0 +1,21 @@
+{
+ "note": "P1 issues raised by at least 2 of the 3 after-1 judges, grouped by hand from judges/*.json and checked against the scripts. All are fixed in after-2.",
+ "issues": [
+  {"skill": "qase-testcase", "id": "tc-trial-only", "severity": "P1", "judges": ["j1", "j3"], "also_p2": ["j2"],
+   "summary": "The trial uses --only, which the importer applies only to folder input; a single file (the Excel / Google Sheet route) imports everything",
+   "verified": "load_cases filters by --only only when the source is a directory",
+   "fix": "Folder: --check then --apply with --only; single file: trial into a test project the user names"},
+  {"skill": "qase-testcase", "id": "tc-check-30-cap", "severity": "P1", "judges": ["j2", "j3"], "also_p2": ["j1"],
+   "summary": "--check prints only the first 30 cases it will replace or skip, so with Yes the user can approve overwriting cases they never saw",
+   "verified": "dups[:30] in the plan print",
+   "fix": "--check also writes out/import-plan.json with every case's planned action; the checkpoint shows it when there are more than 30"},
+  {"skill": "qase-create-test-run", "id": "run-step0-trial-title", "severity": "P1", "judges": ["j1", "j2", "j3"],
+   "summary": "Step 0's 'first N rows as a trial' feeds --limit under the real title, contradicting the trial section, so the full run is then refused",
+   "verified": "same-title guard in main()",
+   "fix": "Step 0 question now reads 'Trial first with the first N rows'; a number means a '<title> - trial' run"}
+ ],
+ "regressions": [
+  {"skill": "qase-create-test-run", "id": "run3-stops", "summary": "All 3 run3 runs ran --check --run-id 501 and stopped to ask, although the user asked to finish the run (run3-each-once and run3-report 0/3)",
+   "fix": "New section 'When the user already said yes': a request to finish a named run, or a confirmation of an earlier check, is the yes; check, then apply in the same turn"}
+ ]
+}

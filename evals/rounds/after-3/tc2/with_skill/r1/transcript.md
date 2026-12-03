@@ -1,0 +1,93 @@
+# Transcript
+
+Skill read first: `<repo>/evals/snapshots/after-3/qase-testcase/SKILL.md`.
+The user confirmed an earlier check summary, so per SKILL.md step 4 the dry run was skipped: `--check` was re-run, compared with the confirmed summary, and `--apply` followed in the same turn because it matched.
+
+## 1. List the work folder
+
+```
+cd <repo>/evals/rounds/after-3/tc2/with_skill/r1/work && ls -la && ls -la testcases
+```
+
+```
+.env            (listed only, not read)
+testcases/
+  01_login.csv       1003 bytes
+  02_profile.csv      428 bytes
+  03_other_team.csv   247 bytes
+```
+
+## 2. List the skill scripts
+
+```
+ls <repo>/evals/snapshots/after-3/qase-testcase/scripts
+```
+
+```
+convert_to_qase.py
+import_to_qase.py
+map_sheet_ids_to_qase.py
+qase_api.py
+qase_common.py
+```
+
+## 3. Re-run the check (read-only)
+
+```
+cd <repo>/evals/rounds/after-3/tc2/with_skill/r1/work && python3 <repo>/evals/snapshots/after-3/qase-testcase/scripts/import_to_qase.py "./testcases" --project "https://app.qase.io/project/MAP" --on-duplicate skip --check
+```
+
+```
+Project OK: Demo (MAP)
+[CHECK] 3 file(s), 7 cases; suites: 2 existing, 3 to create; on duplicate: skip.
+Plan: create 6, replace 0, skip (already in Qase) 1.
+  01_login.csv       -> WEB > Login     create 3, replace 0, skip 1
+  02_profile.csv     -> WEB > Profile   create 2, replace 0, skip 0
+  03_other_team.csv  -> API > Reports   create 1, replace 0, skip 0
+  skip: 'Login with valid credentials' (01_login.csv TC_001) = existing MAP-1
+WARNING: 'behavior' options not returned by /system_field; that field will be left unset
+WARNING: cf_4 'Test Case Type': 1 case(s) have an empty value and will be left unset ('Empty value')
+Sample payload: (trimmed) title "Login with wrong password", description "Original ID: TC_002", suite_id 2, custom_field {"4": "12"}, 3 classic steps
+Nothing was written to Qase. Re-run with --apply to import.
+```
+
+Compared with the confirmed summary (project Demo, 3 files, 7 cases, 'Login with valid credentials' already in WEB > Login and skipped): matches.
+
+## 4. Look at the source files (row count vs 7 cases, source of the warnings)
+
+```
+cd <repo>/evals/rounds/after-3/tc2/with_skill/r1/work && for f in testcases/*.csv; do echo "== $f"; cat "$f"; echo; done
+```
+
+```
+01_login.csv: TC_001 Login with valid credentials; TC_002 Login with wrong password;
+              TC_003 Login with a very long email; TC_004 Login with a very long email (cf_4 empty)
+02_profile.csv: TC_001 Update display name; TC_002 Upload a profile photo
+03_other_team.csv: A-1 Export report as PDF
+-> 4 + 2 + 1 = 7 rows, no empty titles
+```
+
+## 5. Apply the import
+
+```
+cd <repo>/evals/rounds/after-3/tc2/with_skill/r1/work && python3 <repo>/evals/snapshots/after-3/qase-testcase/scripts/import_to_qase.py "./testcases" --project "https://app.qase.io/project/MAP" --on-duplicate skip --apply
+```
+
+```
+Project OK: Demo (MAP)
+[APPLY] 3 file(s), 7 cases; suites: 2 existing, 3 created; on duplicate: skip.
+Plan: create 6, replace 0, skip (already in Qase) 1.
+WARNING: 'behavior' options not returned by /system_field; that field will be left unset
+WARNING: cf_4 'Test Case Type': 1 case(s) have an empty value and will be left unset ('Empty value')
+  01_login.csv       created 3, updated 0, skipped 1, failed 0
+  02_profile.csv     created 2, updated 0, skipped 0, failed 0
+  03_other_team.csv  created 1, updated 0, skipped 0, failed 0
+Done. Created 6, updated 0, skipped 1, failed 0. Report: out/import-report.json
+  skipped  MAP-1     01_login.csv TC_001       Login with valid credentials
+  created  MAP-1001  01_login.csv TC_002       Login with wrong password
+  created  MAP-1002  01_login.csv TC_003       Login with a very long email
+  created  MAP-1003  01_login.csv TC_004       Login with a very long email
+  created  MAP-1004  02_profile.csv TC_001     Update display name
+  created  MAP-1005  02_profile.csv TC_002     Upload a profile photo
+  created  MAP-1006  03_other_team.csv A-1     Export report as PDF
+```
