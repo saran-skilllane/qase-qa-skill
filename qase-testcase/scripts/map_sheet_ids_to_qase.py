@@ -34,8 +34,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import qase_common as qc  # noqa: E402
-from qase_api import QaseClient, QaseError, project_code  # noqa: E402
+from qase_api import QaseClient, QaseError, load_dotenv, project_code  # noqa: E402
 
 ORIGINAL_ID = re.compile(r"^\s*Original ID:\s*(\S+)", re.IGNORECASE | re.MULTILINE)
 SIMILAR = 0.85                      # title similarity needed when only the id matches
@@ -116,7 +115,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--base-url")
     args = ap.parse_args(argv)
 
-    qc.load_dotenv(args.env_file)
+    load_dotenv(args.env_file)
     import os
     try:
         code = project_code(args.project or os.environ.get("QASE_PROJECT_CODE", ""))

@@ -30,7 +30,7 @@ A number means a trial (next section but one); empty means the full run under th
 1. **Dry run** (offline): the command above. Shows rows to send, status counts, rows per suite, every `LEFT OUT` row (no Qase id of this project; never sent) and a sample result. If it stops on the sheet (unknown status, a case id used twice, no Qase ids), show the rows; the user fixes the sheet, never you.
 2. **Check** (read-only, needs the token): add `--check`. Confirms the project, that every case id exists, that sheet titles match Qase, and that no run has this title yet (with `--run-id`: lists each case as to post or already has a result).
 3. 🔴 **Checkpoint - stop and ask.** Show: project title and code, run title, rows to send (and the limit), status counts, every `LEFT OUT` row, any title-mismatch lines, the sample comment. Ask "Create run '<title>' in <project>?" and wait for yes. This skill cannot delete a run.
-4. **Apply**: add `--apply`. Creates the run with exactly the rows sent, posts results in batches of 100 with retries, prints the run link and writes the report.
+4. **Apply**: add `--apply`. Creates the run with exactly the rows sent, posts results in batches of 100 (429 and failed reads are retried; a POST that gets a 5xx is not sent again), prints the run link and writes the report.
 5. **Report** the `Done.` line's numbers as results posted, failed to post (with Qase's reasons), already had a result, left out, plus the run link. Its `failed N` means failed to post; say so, since a FAILED test status is not a posting failure.
 
 ## When the user already said yes
@@ -56,6 +56,7 @@ A run holds only the cases it was created with, and a second run with the same t
 | `No rows with a <CODE>-<number> Qase id` / `Cases not found` | The sheet is not mapped to this project: map it with `qase-testcase` |
 | `WARNING: N sheet title(s) differ` | Show every line; usually the mapping is wrong and the user fixes the sheet. `--allow-title-mismatch` only after the user confirms the titles were edited on purpose |
 | `A run titled ... already exists` | Ask: continue it with `--run-id <id>`, or another title. Never change the title on your own |
+| `... was not sent again` | Qase may have created the run or saved those results before the error. Re-run `--check` with the same title: an existing run is reported with its id; ask before continuing it with `--run-id <id>` (cases that already have a result are skipped) |
 | HTTP 422 before `Run created` | No run exists; often a required custom field on runs, which the script cannot fill. Show the message; the user makes it optional, or creates the run in Qase and you continue with `--run-id` |
 | `STOPPED EARLY` | No result was accepted and at least 10 failed; the run exists. Show the reason; after the fix, continue with `--run-id` |
 | `WARNING: N of M rows have no ... id` | The sheet may be mapped to another project: ask the user before going on |

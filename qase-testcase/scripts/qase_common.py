@@ -2,7 +2,7 @@
 
 Everything that both the converter and the importer need lives here:
 column aliases, value normalisation, step parsing, the canonical case
-format (plain dicts that serialise to JSON) and a tiny .env loader.
+format (plain dicts that serialise to JSON). The .env loader lives in qase_api.py.
 
 Only the standard library is required here.
 """
@@ -11,7 +11,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -365,21 +364,3 @@ def read_qase_csv(path: Path) -> (List[Dict[str, Any]], List[str]):
     # de-duplicate the v2 warning
     warnings = list(dict.fromkeys(warnings))
     return cases, warnings
-
-
-# --------------------------------------------------------------------------
-# .env loader (no dependency on python-dotenv)
-# --------------------------------------------------------------------------
-
-def load_dotenv(path: Optional[Path] = None) -> None:
-    """Load KEY=VALUE pairs into os.environ without overriding existing values."""
-    candidates = [Path(path)] if path else [Path.cwd() / ".env"]
-    for p in candidates:
-        if not p.is_file():
-            continue
-        for line in p.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))

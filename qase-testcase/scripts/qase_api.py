@@ -3,19 +3,24 @@
 Auth: header `Token: <API token>` (see https://developers.qase.io).
 Rate limits are per workspace; HTTP 429 carries a Retry-After header.
 No third-party package is needed, so the CSV -> API path works on a bare Python 3.8+.
+This file is shared by the qase-testcase and qase-create-test-run skills: keep both copies identical.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_BASE = "https://api.qase.io/v1"
+IDEMPOTENT_METHODS = {"GET", "HEAD", "PUT", "PATCH", "DELETE"}
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
 class QaseError(RuntimeError):
@@ -41,7 +46,7 @@ class QaseClient:
         self.token = token or os.environ.get("QASE_API_TOKEN") or os.environ.get("QASE_TOKEN") or ""
         if not self.token:
             raise QaseError(0, "QASE_API_TOKEN is not set (export it or put it in .env)")
-        self.base = (base_url or os.environ.get("QASE_API_BASE") or DEFAULT_BASE).rstrip("/")
+        self.base = validate_base_url(base_url or os.environ.get("QASE_API_BASE") or DEFAULT_BASE)
         self.max_retries = max_retries
         self.timeout = timeout
         self._sleep = sleep or (lambda s: time.sleep(s))   # looked up late so tests can patch time.sleep
@@ -62,16 +67,16 @@ class QaseClient:
                     return _loads(resp.read()) or {}
             except urllib.error.HTTPError as exc:
                 body_bytes = exc.read()
-                if exc.code == 429 or exc.code >= 500:
-                    attempt += 1
-                    if attempt > self.max_retries:
-                        raise QaseError(exc.code, "giving up after retries", _loads(body_bytes)) from exc
-                    wait = _retry_after(exc.headers.get("Retry-After"))
-                    self._sleep(wait if wait is not None else min(2 ** attempt, 30))
-                    continue
-                body = _loads(body_bytes)
-                raise QaseError(exc.code, _error_text(body, body_bytes), body) from exc
+                if not may_retry(method, exc.code):
+                    raise http_error(method, path, exc.code, body_bytes) from exc
+                attempt += 1
+                if attempt > self.max_retries:
+                    raise QaseError(exc.code, "giving up after retries", _loads(body_bytes)) from exc
+                wait = _retry_after(exc.headers.get("Retry-After"))
+                self._sleep(wait if wait is not None else min(2 ** attempt, 30))
             except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:   # network hiccup
+                if method not in IDEMPOTENT_METHODS:
+                    raise QaseError(0, f"network error: {exc}. {not_resent_note(method, path)}") from exc
                 attempt += 1
                 if attempt > self.max_retries:
                     raise QaseError(0, f"network error: {exc}") from exc
@@ -140,6 +145,78 @@ class QaseClient:
             offset += limit
             if not entities or offset >= res.get("filtered", res.get("total", 0)):
                 return out
+
+
+def validate_base_url(url: str) -> str:
+    """The token goes to this host with every request: https only, and a warning for a host that is not
+    Qase's. Plain http is accepted only for a local test server."""
+    url = url.strip().rstrip("/")
+    parts = urllib.parse.urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if parts.scheme == "http" and host in LOOPBACK_HOSTS:
+        return url
+    if parts.scheme != "https" or not host:
+        raise QaseError(0, f"API base '{url}' must be an https:// URL (the API token is sent with every request)")
+    if host != "qase.io" and not host.endswith(".qase.io"):
+        print(f"WARNING: API base host '{host}' is not qase.io; the API token will be sent to it", file=sys.stderr)
+    return url
+
+
+def may_retry(method: str, status: int) -> bool:
+    """429 means Qase did not process the request, so any method is sent again. A 5xx may arrive after
+    Qase already applied the change, so only idempotent methods are repeated: sending a POST twice
+    would create a second run, suite, case or result."""
+    if status == 429:
+        return True
+    return status >= 500 and method in IDEMPOTENT_METHODS
+
+
+def not_resent_note(method: str, path: str) -> str:
+    return (f"{method} {path} was not sent again because Qase may have applied it already; "
+            f"check Qase (re-run with --check) before sending it again")
+
+
+def http_error(method: str, path: str, status: int, raw: bytes) -> QaseError:
+    body = _loads(raw)
+    text = _error_text(body, raw)
+    if status >= 500:
+        text = f"{text}. {not_resent_note(method, path)}"
+    return QaseError(status, text, body)
+
+
+# --------------------------------------------------------------------------
+# .env loader (no dependency on python-dotenv)
+# --------------------------------------------------------------------------
+
+def load_dotenv(path: Optional[Path] = None) -> None:
+    """Load KEY=VALUE lines of a .env file (default ./.env) without overriding variables already set."""
+    p = Path(path) if path else Path.cwd() / ".env"
+    if not p.is_file():
+        return
+    for line in p.read_text(encoding="utf-8-sig").splitlines():
+        pair = parse_dotenv_line(line)
+        if pair:
+            os.environ.setdefault(*pair)
+
+
+def parse_dotenv_line(line: str) -> Optional[Tuple[str, str]]:
+    """Accepts `KEY=VALUE`, `export KEY=VALUE`, quoted values, and ` # comment` after an unquoted value."""
+    text = line.strip()
+    if text.startswith("export "):
+        text = text[len("export "):].lstrip()
+    if not text or text.startswith("#") or "=" not in text:
+        return None
+    key, value = (part.strip() for part in text.split("=", 1))
+    if not key:
+        return None
+    return key, dotenv_value(value)
+
+
+def dotenv_value(value: str) -> str:
+    if value[:1] in ('"', "'"):
+        end = value.find(value[0], 1)
+        return value[1:end] if end > 0 else value[1:]
+    return re.split(r"\s#", value, maxsplit=1)[0].rstrip()
 
 
 def _loads(raw: bytes) -> Any:

@@ -14,7 +14,7 @@ Nothing else is created or changed. Attachments (uploading result files) are NOT
 Environment (or a .env file in the current directory):
   QASE_API_TOKEN     API token (never pass it on the command line, never commit it)
   QASE_PROJECT_CODE  optional default for --project
-  QASE_API_BASE      optional, default https://api.qase.io/v1
+  QASE_API_BASE      optional, default https://api.qase.io/v1 (https only)
 
 Examples
   python create_test_run.py results.csv --project MAP --title "Regression Oct 2026"                  # dry-run
@@ -34,11 +34,12 @@ import json
 import os
 import re
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qase_api import QaseClient, QaseError, project_code  # noqa: E402
+from qase_api import QaseClient, QaseError, load_dotenv, project_code  # noqa: E402
 
 REQUIRED = ["TC ID", "Test Status"]
 USED_OPTIONAL = ["Qase suite", "Test title", "Test Result Link"]
@@ -52,17 +53,6 @@ BATCH = 100
 
 def norm(s: Any) -> str:
     return " ".join(str(s or "").split()).casefold()
-
-
-def load_dotenv(path: Optional[Path] = None) -> None:
-    p = Path(path) if path else Path.cwd() / ".env"
-    if not p.is_file():
-        return
-    for line in p.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
 # --------------------------------------------------------------------------
@@ -183,10 +173,236 @@ def send_results(client: QaseClient, code: str, run_id: int, items: List[Dict[st
 
 
 # --------------------------------------------------------------------------
+# Load the sheet
+# --------------------------------------------------------------------------
+
+@dataclass
+class SheetRows:
+    rows: List[Dict[str, Any]]          # rows to send, after --limit
+    left_out: List[Dict[str, Any]]      # rows without a Qase id of this project
+    total: int                          # rows with a Qase id, before --limit
+    limit: Optional[int]
+
+
+def resolve_project_code(value: Optional[str]) -> str:
+    try:
+        return project_code(value or os.environ.get("QASE_PROJECT_CODE", ""))
+    except QaseError as exc:
+        raise SystemExit(f"Project code missing or invalid: {exc}")
+
+
+def validate_arguments(args: argparse.Namespace) -> None:
+    if not args.run_id and not args.title:
+        raise SystemExit("--title is required to create a run (or pass --run-id to use an existing one)")
+    if not args.sheet.is_file():
+        raise SystemExit(f"Result sheet not found: {args.sheet}")
+
+
+def run_mode(apply: bool, check: bool) -> str:
+    if apply:
+        return "APPLY"
+    return "CHECK" if check else "DRY-RUN"
+
+
+def load_rows(args: argparse.Namespace, code: str) -> SheetRows:
+    """Rows to send; any problem in the sheet stops the run before anything is written."""
+    todo, skipped, errors = read_sheet(args.sheet, code, args.comment_style)
+    validate_sheet(errors, todo, code)
+    report_left_out_share(todo, skipped, code)
+    return SheetRows(todo[: args.limit] if args.limit else todo, skipped, len(todo), args.limit)
+
+
+def validate_sheet(errors: List[str], todo: List[Dict[str, Any]], code: str) -> None:
+    if errors:
+        shown = "\n".join("  " + e for e in errors[:30])
+        raise SystemExit(f"{len(errors)} problem(s) in the sheet; nothing was sent:\n{shown}"
+                         + (f"\n  ... and {len(errors) - 30} more" if len(errors) > 30 else ""))
+    if not todo:
+        raise SystemExit(f"No rows with a {code}-<number> Qase id in the TC ID column. Map the sheet first "
+                         "(map_sheet_ids_to_qase.py in the qase-testcase skill).")
+
+
+def report_left_out_share(todo: List[Dict[str, Any]], skipped: List[Dict[str, Any]], code: str) -> None:
+    if len(skipped) > max(10, (len(skipped) + len(todo)) // 10):
+        print(f"WARNING: {len(skipped)} of {len(skipped) + len(todo)} rows have no {code}-<number> id and are left out. "
+              f"Check that the sheet was mapped to the right project.")
+
+
+def report_overview(mode: str, sheet: SheetRows) -> None:
+    by_status = collections.Counter(t["status"] for t in sheet.rows)
+    by_suite = collections.Counter(t["suite"] or "(no suite)" for t in sheet.rows)
+    print(f"[{mode}] sheet rows to send: {len(sheet.rows)}"
+          + (f" (first {sheet.limit} of {sheet.total})" if sheet.limit else "")
+          + f"; left out (no Qase id): {len(sheet.left_out)}")
+    print("  status: " + ", ".join(f"{k} {v}" for k, v in sorted(by_status.items())))
+    for suite, n in by_suite.items():
+        print(f"  {suite[:70]:<70} {n}")
+    for s in sheet.left_out:
+        print(f"  LEFT OUT row {s['row']}: {s['tc_id']} | {s['title'][:60]} | {s['reason']}")
+    no_link = sum(1 for t in sheet.rows if "no link in the sheet" in t["comment"])
+    if no_link:
+        print(f"  note: {no_link} row(s) have no result link; their comment says so")
+
+
+# --------------------------------------------------------------------------
+# Check the cases and the run (read-only)
+# --------------------------------------------------------------------------
+
+def connect(code: str, base_url: Optional[str], mode: str) -> Optional[QaseClient]:
+    """Offline for a dry-run; --check and --apply open the project first."""
+    if mode == "DRY-RUN":
+        return None
+    client = QaseClient(base_url=base_url)
+    try:
+        print(f"Project OK: {client.get_project(code).get('title')} ({code})")
+    except QaseError as exc:
+        raise SystemExit(f"Cannot open project '{code}': {exc}")
+    return client
+
+
+def check_against_qase(client: Optional[QaseClient], code: str, rows: List[Dict[str, Any]],
+                       args: argparse.Namespace) -> Set[int]:
+    """Case ids exist and titles match; the run to post into is safe. Returns the case ids that already
+    have a result in --run-id (offline: none)."""
+    if client is None:
+        return set()
+    validate_case_ids(client, code, rows, stop_on_mismatch=args.apply and not args.allow_title_mismatch)
+    if args.run_id:
+        return load_posted_case_ids(client, code, args.run_id, rows)
+    validate_run_title_is_new(client, code, args.title)
+    return set()
+
+
+def validate_case_ids(client: QaseClient, code: str, rows: List[Dict[str, Any]], stop_on_mismatch: bool) -> None:
+    missing, mismatch = check_cases(client, code, rows)
+    if missing:
+        raise SystemExit("Cases not found in Qase; nothing was sent:\n  " + "\n  ".join(missing[:30]))
+    if mismatch:
+        print(f"WARNING: {len(mismatch)} sheet title(s) differ from the Qase case:")
+        for m in mismatch[:15]:
+            print("  " + m)
+        if stop_on_mismatch:
+            raise SystemExit("Stopped: the TC ID mapping may be wrong. Fix the sheet, or pass "
+                             "--allow-title-mismatch if the titles were edited on purpose.")
+    print(f"Check OK: all {len(rows)} case ids exist in {code}.")
+
+
+def load_posted_case_ids(client: QaseClient, code: str, run_id: int, rows: List[Dict[str, Any]]) -> Set[int]:
+    run = client.get_run(code, run_id)
+    print(f"Existing run: #{run_id} '{run.get('title')}'")
+    posted = {int(r.get("case_id")) for r in client.list_results(code, run_id) if r.get("case_id") is not None}
+    if posted:
+        print(f"  {len(posted & {t['case_id'] for t in rows})} case(s) already have a result in this run "
+              f"and will be skipped")
+    return posted
+
+
+def validate_run_title_is_new(client: QaseClient, code: str, title: str) -> None:
+    clash = [r for r in client.list_runs(code) if norm(r.get("title")) == norm(title)]
+    if clash:
+        raise SystemExit(f"A run titled '{title}' already exists (#{clash[0].get('id')}). Posting again "
+                         f"would duplicate results. Use another title, or --run-id {clash[0].get('id')} "
+                         f"to continue that run.")
+
+
+def pending_rows(rows: List[Dict[str, Any]], posted: Set[int]) -> List[Dict[str, Any]]:
+    return [t for t in rows if t["case_id"] not in posted]
+
+
+# --------------------------------------------------------------------------
+# Preview (dry-run and --check)
+# --------------------------------------------------------------------------
+
+def report_preview(code: str, rows: List[Dict[str, Any]], posted: Set[int], args: argparse.Namespace) -> None:
+    pending = pending_rows(rows, posted)
+    sample = pending[0] if pending else rows[0]
+    print("Sample result:\n" + json.dumps({"case_id": sample["case_id"], "status": sample["status"],
+                                          "comment": sample["comment"]}, ensure_ascii=False, indent=2))
+    if not args.run_id:
+        print(f"Run to create: '{args.title}' with {len(rows)} case(s)")
+        print("Nothing was written to Qase. Re-run with --apply to create the run and post the results.")
+        return
+    if args.check:
+        for t in rows:
+            state = "already has a result, skipped" if t["case_id"] in posted else "to post"
+            print(f"  {code}-{t['case_id']:<6} {t['status']:<8} {state:<30} {t['title'][:60]}")
+    print(f"Nothing was written to Qase. Re-run with --apply to post the {len(pending)} result(s) into run #{args.run_id}.")
+
+
+# --------------------------------------------------------------------------
+# Apply
+# --------------------------------------------------------------------------
+
+@dataclass
+class PostOutcome:
+    done: List[int] = field(default_factory=list)
+    failed: List[Dict[str, Any]] = field(default_factory=list)
+    stopped_early: bool = False
+
+
+def open_run(client: QaseClient, code: str, args: argparse.Namespace, rows: List[Dict[str, Any]]) -> int:
+    """The --run-id to continue, or a new run that contains exactly the rows' cases."""
+    if args.run_id:
+        return args.run_id
+    body = build_run_body(args, rows)
+    run_id = client.create_run(code, body)
+    print(f"Run created: #{run_id} '{args.title}' with {len(body['cases'])} case(s)")
+    return run_id
+
+
+def build_run_body(args: argparse.Namespace, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    body: Dict[str, Any] = {"title": args.title, "cases": [t["case_id"] for t in rows]}
+    if args.description:
+        body["description"] = args.description
+    if args.environment_id:
+        body["environment_id"] = args.environment_id
+    if args.milestone_id:
+        body["milestone_id"] = args.milestone_id
+    if args.tag:
+        body["tags"] = args.tag
+    return body
+
+
+def post_results(client: QaseClient, code: str, run_id: int, pending: List[Dict[str, Any]]) -> PostOutcome:
+    """In batches, with progress; stops when the first results all fail, because that failure is systematic."""
+    outcome = PostOutcome()
+    for i in range(0, len(pending), BATCH):
+        send_results(client, code, run_id, pending[i:i + BATCH], outcome.done, outcome.failed)
+        print(f"  sent {min(i + BATCH, len(pending))}/{len(pending)}  ok {len(outcome.done)}  failed {len(outcome.failed)}")
+        if not outcome.done and len(outcome.failed) >= ABORT_AFTER_FAILURES:
+            outcome.stopped_early = True
+            return outcome
+    return outcome
+
+
+def report_stopped_early(run_id: int, outcome: PostOutcome) -> None:
+    for err in list(dict.fromkeys(f["error"] for f in outcome.failed))[:3]:
+        print(f"    reason: {err[:400]}")
+    print(f"\nSTOPPED EARLY: the first {len(outcome.failed)} results all failed, so the problem is systematic. "
+          f"The run #{run_id} exists (empty). Fix the reason above, then continue with --run-id {run_id}.")
+
+
+def report_done(code: str, run_id: int, outcome: PostOutcome, already_posted: int, left_out: int) -> None:
+    url = f"https://app.qase.io/run/{code}/dashboard/{run_id}"
+    print(f"Done. Run #{run_id}: results posted {len(outcome.done)}, failed {len(outcome.failed)}, "
+          f"already had a result {already_posted}, left out {left_out}.\n  {url}")
+    for f in outcome.failed[:10]:
+        print("FAILED:", f["case"], "-", f["error"])
+
+
+def _report(path: Path, code: str, run_id: int, created: bool, done: List[int], failed: List[Dict[str, Any]],
+            skipped: List[Dict[str, Any]], stopped: bool) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"project": code, "run_id": run_id, "run_created_now": created,
+                                "posted": len(done), "failed": failed, "left_out": skipped,
+                                "stopped_early": stopped}, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+# --------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------
 
-def main(argv: Optional[List[str]] = None) -> int:
+def parse_args(argv: Optional[List[str]]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sheet", type=Path, help="test result sheet (.csv)")
     ap.add_argument("--project", help="Qase project code or project URL (or QASE_PROJECT_CODE)")
@@ -206,144 +422,33 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="continue although a sheet title differs from the Qase case title")
     ap.add_argument("--report", type=Path, default=Path("out/run-report.json"))
     ap.add_argument("--env-file", type=Path)
-    ap.add_argument("--base-url")
-    args = ap.parse_args(argv)
+    ap.add_argument("--base-url", help="override API base url (https only)")
+    return ap.parse_args(argv)
 
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
     load_dotenv(args.env_file)
-    try:
-        code = project_code(args.project or os.environ.get("QASE_PROJECT_CODE", ""))
-    except QaseError as exc:
-        raise SystemExit(f"Project code missing or invalid: {exc}")
-    if not args.run_id and not args.title:
-        raise SystemExit("--title is required to create a run (or pass --run-id to use an existing one)")
-    if not args.sheet.is_file():
-        raise SystemExit(f"Result sheet not found: {args.sheet}")
-
-    todo, skipped, errors = read_sheet(args.sheet, code, args.comment_style)
-    if errors:
-        shown = "\n".join("  " + e for e in errors[:30])
-        raise SystemExit(f"{len(errors)} problem(s) in the sheet; nothing was sent:\n{shown}"
-                         + (f"\n  ... and {len(errors) - 30} more" if len(errors) > 30 else ""))
-    if not todo:
-        raise SystemExit(f"No rows with a {code}-<number> Qase id in the TC ID column. Map the sheet first "
-                         "(map_sheet_ids_to_qase.py in the qase-testcase skill).")
-    if len(skipped) > max(10, (len(skipped) + len(todo)) // 10):
-        print(f"WARNING: {len(skipped)} of {len(skipped) + len(todo)} rows have no {code}-<number> id and are left out. "
-              f"Check that the sheet was mapped to the right project.")
-    total_rows = len(todo)
-    if args.limit:
-        todo = todo[: args.limit]
-
-    mode = "APPLY" if args.apply else ("CHECK" if args.check else "DRY-RUN")
-    by_status = collections.Counter(t["status"] for t in todo)
-    by_suite = collections.Counter(t["suite"] or "(no suite)" for t in todo)
-    print(f"[{mode}] sheet rows to send: {len(todo)}" + (f" (first {args.limit} of {total_rows})" if args.limit else "")
-          + f"; left out (no Qase id): {len(skipped)}")
-    print("  status: " + ", ".join(f"{k} {v}" for k, v in sorted(by_status.items())))
-    for suite, n in by_suite.items():
-        print(f"  {suite[:70]:<70} {n}")
-    for s in skipped:
-        print(f"  LEFT OUT row {s['row']}: {s['tc_id']} | {s['title'][:60]} | {s['reason']}")
-    if sum(1 for t in todo if "no link in the sheet" in t["comment"]):
-        print(f"  note: {sum(1 for t in todo if 'no link in the sheet' in t['comment'])} row(s) have no result link; "
-              f"their comment says so")
-
-    client: Optional[QaseClient] = None
-    run_id = args.run_id
-    already: set = set()
-    if args.check or args.apply:
-        client = QaseClient(base_url=args.base_url)
-        try:
-            print(f"Project OK: {client.get_project(code).get('title')} ({code})")
-        except QaseError as exc:
-            raise SystemExit(f"Cannot open project '{code}': {exc}")
-        missing, mismatch = check_cases(client, code, todo)
-        if missing:
-            raise SystemExit("Cases not found in Qase; nothing was sent:\n  " + "\n  ".join(missing[:30]))
-        if mismatch:
-            print(f"WARNING: {len(mismatch)} sheet title(s) differ from the Qase case:")
-            for m in mismatch[:15]:
-                print("  " + m)
-            if args.apply and not args.allow_title_mismatch:
-                raise SystemExit("Stopped: the TC ID mapping may be wrong. Fix the sheet, or pass "
-                                 "--allow-title-mismatch if the titles were edited on purpose.")
-        print(f"Check OK: all {len(todo)} case ids exist in {code}.")
-        if run_id:
-            run = client.get_run(code, run_id)
-            print(f"Existing run: #{run_id} '{run.get('title')}'")
-            already = {int(r.get("case_id")) for r in client.list_results(code, run_id) if r.get("case_id") is not None}
-            if already:
-                print(f"  {len(already & {t['case_id'] for t in todo})} case(s) already have a result in this run "
-                      f"and will be skipped")
-        else:
-            clash = [r for r in client.list_runs(code) if norm(r.get("title")) == norm(args.title)]
-            if clash:
-                raise SystemExit(f"A run titled '{args.title}' already exists (#{clash[0].get('id')}). Posting again "
-                                 f"would duplicate results. Use another title, or --run-id {clash[0].get('id')} "
-                                 f"to continue that run.")
-    pending = [t for t in todo if t["case_id"] not in already]
-
-    if not args.apply:
-        sample = pending[0] if pending else todo[0]
-        print("Sample result:\n" + json.dumps({"case_id": sample["case_id"], "status": sample["status"],
-                                              "comment": sample["comment"]}, ensure_ascii=False, indent=2))
-        if not run_id:
-            body = {"title": args.title, "cases": [t["case_id"] for t in todo]}
-            print(f"Run to create: '{args.title}' with {len(body['cases'])} case(s)")
-            print("Nothing was written to Qase. Re-run with --apply to create the run and post the results.")
-            return 0
-        if args.check:
-            for t in todo:
-                state = "already has a result, skipped" if t["case_id"] in already else "to post"
-                print(f"  {code}-{t['case_id']:<6} {t['status']:<8} {state:<30} {t['title'][:60]}")
-        print(f"Nothing was written to Qase. Re-run with --apply to post the {len(pending)} result(s) into run #{run_id}.")
+    code = resolve_project_code(args.project)
+    validate_arguments(args)
+    mode = run_mode(args.apply, args.check)
+    sheet = load_rows(args, code)
+    report_overview(mode, sheet)
+    client = connect(code, args.base_url, mode)
+    posted = check_against_qase(client, code, sheet.rows, args)
+    if mode != "APPLY":
+        report_preview(code, sheet.rows, posted, args)
         return 0
-
-    # ---- apply ----------------------------------------------------------
-    assert client is not None
-    created_run = False
-    if not run_id:
-        body: Dict[str, Any] = {"title": args.title, "cases": [t["case_id"] for t in todo]}
-        if args.description:
-            body["description"] = args.description
-        if args.environment_id:
-            body["environment_id"] = args.environment_id
-        if args.milestone_id:
-            body["milestone_id"] = args.milestone_id
-        if args.tag:
-            body["tags"] = args.tag
-        run_id = client.create_run(code, body)
-        created_run = True
-        print(f"Run created: #{run_id} '{args.title}' with {len(body['cases'])} case(s)")
-
-    done: List[int] = []
-    failed: List[Dict[str, Any]] = []
-    for i in range(0, len(pending), BATCH):
-        send_results(client, code, run_id, pending[i:i + BATCH], done, failed)
-        print(f"  sent {min(i + BATCH, len(pending))}/{len(pending)}  ok {len(done)}  failed {len(failed)}")
-        if not done and len(failed) >= ABORT_AFTER_FAILURES:
-            for err in list(dict.fromkeys(f["error"] for f in failed))[:3]:
-                print(f"    reason: {err[:400]}")
-            print(f"\nSTOPPED EARLY: the first {len(failed)} results all failed, so the problem is systematic. "
-                  f"The run #{run_id} exists (empty). Fix the reason above, then continue with --run-id {run_id}.")
-            _report(args.report, code, run_id, created_run, done, failed, skipped, True)
-            return 1
-
-    url = f"https://app.qase.io/run/{code}/dashboard/{run_id}"
-    print(f"Done. Run #{run_id}: results posted {len(done)}, failed {len(failed)}, "
-          f"already had a result {len(todo) - len(pending)}, left out {len(skipped)}.\n  {url}")
-    for f in failed[:10]:
-        print("FAILED:", f["case"], "-", f["error"])
-    _report(args.report, code, run_id, created_run, done, failed, skipped, False)
-    return 1 if failed else 0
-
-
-def _report(path: Path, code: str, run_id: int, created: bool, done: List[int], failed: List[Dict[str, Any]],
-            skipped: List[Dict[str, Any]], stopped: bool) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"project": code, "run_id": run_id, "run_created_now": created,
-                                "posted": len(done), "failed": failed, "left_out": skipped,
-                                "stopped_early": stopped}, ensure_ascii=False, indent=2), encoding="utf-8")
+    run_id = open_run(client, code, args, sheet.rows)
+    pending = pending_rows(sheet.rows, posted)
+    outcome = post_results(client, code, run_id, pending)
+    if outcome.stopped_early:
+        report_stopped_early(run_id, outcome)
+    else:
+        report_done(code, run_id, outcome, len(sheet.rows) - len(pending), len(sheet.left_out))
+    _report(args.report, code, run_id, not args.run_id, outcome.done, outcome.failed, sheet.left_out,
+            outcome.stopped_early)
+    return 1 if outcome.failed else 0
 
 
 if __name__ == "__main__":

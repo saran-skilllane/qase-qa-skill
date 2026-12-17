@@ -191,7 +191,7 @@ python3 qase-testcase/scripts/import_to_qase.py examples/flat_cases --project ht
 ```
 
 ```
-[DRY-RUN] 3 file(s), 7 cases; suites: 0 existing, 5 to create; on duplicate: replace.
+[DRY-RUN] 3 file(s), 7 cases; suites: 0 existing, 5 to create; on duplicate: skip.
 Duplicates are looked up in Qase with --check or --apply (this dry-run is offline).
   01_login.csv         -> WEB > Login      4 cases
   02_profile.csv       -> WEB > Profile    2 cases
@@ -213,7 +213,7 @@ python3 qase-testcase/scripts/import_to_qase.py /path/to/testcases --project MAP
 python3 qase-testcase/scripts/import_to_qase.py /path/to/testcases --project MAP --apply --on-duplicate replace
 ```
 
-`--apply` ตรวจไฟล์ทั้งหมดก่อน (ถ้าไฟล์ใดผิด จะไม่เขียนอะไรเลย), สร้าง suite ที่ยังไม่มี, ส่งเคสเป็น batch, ลองใหม่เมื่อโดน `429`/`5xx` ตาม `Retry-After`, แยก batch เมื่อโดน `413`, และหยุดเองเมื่อ 10 เคสแรกล้มเหลวพร้อมแสดงเหตุผลจาก Qase ผลสรุปเขียนที่ `out/import-report.json`
+`--apply` ตรวจไฟล์ทั้งหมดก่อน (ถ้าไฟล์ใดผิด จะไม่เขียนอะไรเลย), สร้าง suite ที่ยังไม่มี, ส่งเคสเป็น batch, ลองใหม่เมื่อโดน `429` ตาม `Retry-After` (คำขออ่านลองใหม่เมื่อโดน `5xx` ด้วย แต่ POST ที่โดน `5xx` จะไม่ส่งซ้ำ เพราะ Qase อาจบันทึกไปแล้ว), แยก batch เมื่อโดน `413`, และหยุดเองเมื่อ 10 เคสแรกล้มเหลวพร้อมแสดงเหตุผลจาก Qase ผลสรุปเขียนที่ `out/import-report.json`
 
 **ข้อแนะนำ:** import ครั้งแรกเข้า project จริง ให้ลอง 1 ไฟล์ใน project ทดสอบก่อนด้วย `--only <ส่วนของชื่อไฟล์>` เพราะ Qase ปฏิเสธค่าบางอย่างได้แม้ dry-run ผ่าน
 

@@ -4,7 +4,7 @@ Sources: developers.qase.io and the official generated client `qase-api-client` 
 
 ## Basics
 
-- Base URL: `https://api.qase.io/v1` (override with `QASE_API_BASE`).
+- Base URL: `https://api.qase.io/v1` (override with `QASE_API_BASE` or `--base-url`; https only, and a host outside `qase.io` prints a warning because the token is sent to it).
 - Auth: header `Token: <API token>`. Tokens are created on the API tokens page of the Qase app and have the rights of their owner's workspace role.
 - Rate limits are per workspace, shared by all tokens: Free 150/min (burst 25 per 10 s), Startup 300/min, Business 600/min, Enterprise 1000/min (burst 166). HTTP 429 carries `Retry-After`; the client honours it.
 - HTTP 413 on a bulk call means the request is too large; the importer halves the batch.
@@ -54,7 +54,8 @@ Existing cases of the target suite are listed once per suite (`GET /case/{code}?
 
 | Status | Behaviour |
 |---|---|
-| 429, 5xx, network error | retry up to 5 times, waiting `Retry-After` or exponential backoff |
+| 429 (any request); 5xx or network error on a GET / PATCH | retry up to 5 times, waiting `Retry-After` or exponential backoff |
+| 5xx or network error on a POST (suite, cases) | not sent again, because Qase may have saved it; the cases are reported as failed with `was not sent again`, and `--check` shows what exists before any re-send |
 | 413 | split the batch in two and retry each half |
 | 400/422 on a batch | re-send the cases one by one; failures are listed in `import-report.json` |
 | 401/403/404 | stop immediately (bad token, role without write access, wrong project) |

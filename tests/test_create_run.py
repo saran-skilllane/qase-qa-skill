@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "qase-create-test-run" / "scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import create_test_run as run  # noqa: E402
+from qase_api import QaseError  # noqa: E402
 import import_to_qase as imp  # noqa: E402
 from fake_qase import FakeQase  # noqa: E402
 
@@ -221,3 +222,16 @@ def test_qase_api_is_identical_in_both_skills():
     a = (ROOT / "qase-testcase" / "scripts" / "qase_api.py").read_bytes()
     b = (ROOT / "qase-create-test-run" / "scripts" / "qase_api.py").read_bytes()
     assert a == b, "keep the two copies of qase_api.py identical (each skill is exported on its own)"
+
+
+def test_lost_run_create_response_is_not_sent_again_and_the_title_guard_resumes(fake, tmp_path):
+    make_cases(fake, 3)
+    sheet = write_sheet(tmp_path / "r.csv", basic_rows())
+    fake.lose_post_response["/run/DEMO"] = 1                                   # Qase made the run, then 502
+    with pytest.raises(QaseError, match="was not sent again"):
+        go(tmp_path, sheet, "--apply")
+    assert len(fake.runs) == 1 and not fake.results
+    with pytest.raises(SystemExit, match="--run-id 501"):
+        go(tmp_path, sheet, "--apply")
+    assert go(tmp_path, sheet, "--apply", "--run-id", "501") == 0
+    assert len(fake.runs) == 1 and len(fake.results) == 3

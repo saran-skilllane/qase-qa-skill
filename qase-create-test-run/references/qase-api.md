@@ -14,7 +14,7 @@ Sources: developers.qase.io (create-run, create-result, create-result-bulk, uplo
 
 Result `status`: `passed`, `failed`, `blocked`, `skipped`, `invalid` (custom statuses exist in Qase but are not used here). Other documented result fields not used: `time_ms`, `defect`, `attachments` (list of hashes from `POST /attachment/{code}`, up to 32 MB per file, 20 files per request), `steps`, `stacktrace`, `param`.
 
-Errors: 429 and 5xx are retried (honours `Retry-After`); 413 splits the batch; other 4xx re-send the batch one by one; 401 / 403 / 404 stop at once; 507 on attachments means the workspace storage is full.
+Errors: 429 is retried for every request, 5xx and network errors only for reads (honours `Retry-After`); a POST that gets a 5xx or loses its connection is not sent again, because Qase may have created the run or saved the results (`was not sent again` in the error); 413 splits the batch; other 4xx re-send the batch one by one; 401 / 403 / 404 stop at once; 507 on attachments means the workspace storage is full.
 
 ## Assumptions to verify on the first real run
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ import convert_to_qase as conv  # noqa: E402
 import import_to_qase as imp  # noqa: E402
 import qase_common as qc  # noqa: E402
 from fake_qase import FakeQase  # noqa: E402
+from qase_api import QaseClient, QaseError, load_dotenv, parse_dotenv_line  # noqa: E402
 
 SAMPLE = ROOT / "examples" / "sample_testcases.xlsx"
 
@@ -289,7 +291,7 @@ def test_update_mode_replaces_values_of_existing_cases(fake, tmp_path, capsys):
     text = text.replace("Error message is shown\n2 -\n3 -", "Error message is shown\n2 Account is not locked\n3 -")
     text = text.replace("Failure Scenario", "Edge Case")
     changed.write_text(text, encoding="utf-8")
-    assert run_import(tmp_path, "--apply", source=changed) == 0                  # default is replace
+    assert run_import(tmp_path, "--apply", "--on-duplicate", "replace", source=changed) == 0
     assert len(fake.cases) == n                                                 # nothing new was created
     patches = [r for r in fake.requests if r["m"] == "PATCH"]
     assert len(patches) == 4
@@ -414,8 +416,11 @@ def test_systematic_failure_stops_early_and_shows_reason(fake, tmp_path, capsys)
     assert "b.csv" not in out.split("STOPPED EARLY")[1]                        # second file was not attempted
 
 
-def test_on_duplicate_replace_is_default_and_update_is_an_alias(fake, tmp_path):
+def test_on_duplicate_skip_is_default_and_update_is_an_alias(fake, tmp_path):
     assert run_import(tmp_path, "--apply", source=FLAT / "01_login.csv") == 0
+    assert run_import(tmp_path, "--apply", source=FLAT / "01_login.csv") == 0
+    assert not [r for r in fake.requests if r["m"] == "PATCH"]                  # default skip changes nothing
+    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))["on_duplicate"] == "skip"
     assert run_import(tmp_path, "--apply", "--on-duplicate", "replace", source=FLAT / "01_login.csv") == 0
     n_patch = len([r for r in fake.requests if r["m"] == "PATCH"])
     assert n_patch == 4
@@ -481,3 +486,49 @@ def test_build_skill_zips_layout(tmp_path):
         assert not [n for n in names if "__pycache__" in n or n.endswith(".pyc") or "/.env" in n]
     assert mod.wanted(Path("scripts/.env")) is False and mod.wanted(Path("scripts/x.pyc")) is False
     assert skill_dir.exists()
+
+
+# ---------------------------------------------------------------- API client safety
+def test_lost_bulk_response_is_not_sent_again(fake, tmp_path, capsys):
+    fake.lose_post_response["/case/DEMO/bulk"] = 1                             # Qase saved the cases, then 502
+    assert run_import(tmp_path, "--apply", source=FLAT / "02_profile.csv") == 1
+    assert len(fake.posts("/case/DEMO/bulk")) == 1
+    assert len(fake.cases) == 2
+    assert "was not sent again" in capsys.readouterr().out
+    assert run_import(tmp_path, "--apply", source=FLAT / "02_profile.csv") == 0  # re-run skips what Qase saved
+    assert len(fake.cases) == 2
+
+
+def test_server_error_on_read_is_retried(fake, tmp_path):
+    fake.get_errors = 2
+    assert run_import(tmp_path, "--check", source=FLAT / "01_login.csv") == 0
+
+
+def test_base_url_must_be_https_except_a_local_test_server(monkeypatch, capsys):
+    monkeypatch.setenv("QASE_API_TOKEN", "test-token")
+    with pytest.raises(QaseError, match="https"):
+        QaseClient(base_url="http://api.qase.io/v1")
+    QaseClient(base_url="http://127.0.0.1:9/v1")
+    QaseClient(base_url="https://api.qase.io/v1")
+    assert capsys.readouterr().err == ""
+    QaseClient(base_url="https://qase.example.com/v1")
+    assert "not qase.io" in capsys.readouterr().err
+
+
+def test_dotenv_line_forms():
+    assert parse_dotenv_line("export QASE_API_TOKEN=abc") == ("QASE_API_TOKEN", "abc")
+    assert parse_dotenv_line("QASE_PROJECT_CODE=MAP # project") == ("QASE_PROJECT_CODE", "MAP")
+    assert parse_dotenv_line('QASE_A="x # kept"  # note') == ("QASE_A", "x # kept")
+    assert parse_dotenv_line("QASE_B='y'") == ("QASE_B", "y")
+    assert parse_dotenv_line("QASE_C=a#b") == ("QASE_C", "a#b")
+    assert parse_dotenv_line("# QASE_D=no") is None
+    assert parse_dotenv_line("not a pair") is None
+
+
+def test_dotenv_never_overrides_the_environment(monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("export QASE_PROJECT_CODE=FROMFILE\nQASE_API_BASE=https://api.qase.io/v1 # comment\n",
+                   encoding="utf-8")
+    monkeypatch.setattr("os.environ", {"QASE_PROJECT_CODE": "FROMENV"})
+    load_dotenv(env)
+    assert os.environ == {"QASE_PROJECT_CODE": "FROMENV", "QASE_API_BASE": "https://api.qase.io/v1"}

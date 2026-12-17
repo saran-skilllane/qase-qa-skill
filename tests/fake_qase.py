@@ -25,6 +25,8 @@ class FakeQase:
         self.results: List[Dict[str, Any]] = []
         self.reject_results = False       # respond 422 to every result write
         self.reject_all = False           # respond 422 to every case write
+        self.lose_post_response: Dict[str, int] = {}   # path suffix -> N: apply the next N POSTs, then answer 502
+        self.get_errors = 0               # respond 503 to the next N GETs without doing anything
         self.cf_options = [{"id": 11, "title": "Happy Path"}, {"id": 12, "title": "Failure Scenario"},
                            {"id": 13, "title": "Edge Case"}, {"id": 14, "title": "Exceptional Case"}]
         self._next_suite = 100
@@ -43,6 +45,8 @@ class FakeQase:
                 pass
 
             def _send(self, status: int, payload: Any, headers: Dict[str, str] = None):
+                if self.command == "POST" and status < 300 and fake._take_lost_response(urlparse(self.path).path):
+                    status, payload = 502, {"status": False, "errorMessage": "Bad Gateway"}
                 body = json.dumps(payload).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
@@ -61,6 +65,9 @@ class FakeQase:
                 u = urlparse(self.path)
                 path, q = u.path, parse_qs(u.query)
                 fake.requests.append({"m": "GET", "p": path})
+                if fake.get_errors > 0:
+                    fake.get_errors -= 1
+                    return self._send(503, {"status": False, "errorMessage": "Service Unavailable"})
                 if path == f"/v1/project/{fake.project}":
                     return self._send(200, {"status": True, "result": {"title": "Demo", "code": fake.project}})
                 if path == "/v1/system_field":
@@ -178,6 +185,13 @@ class FakeQase:
         self._server = HTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self._server.serve_forever, daemon=True).start()
         return f"http://127.0.0.1:{self._server.server_port}/v1"
+
+    def _take_lost_response(self, path: str) -> bool:
+        for suffix, n in self.lose_post_response.items():
+            if n > 0 and path.endswith(suffix):
+                self.lose_post_response[suffix] = n - 1
+                return True
+        return False
 
     def stop(self):
         self._server.shutdown()
